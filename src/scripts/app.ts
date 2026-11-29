@@ -1,0 +1,135 @@
+import gsap from 'gsap';
+import { CustomEase } from 'gsap/CustomEase';
+
+gsap.registerPlugin(CustomEase);
+CustomEase.create('numbers', '0.76,0,0.24,1');
+
+const root = document.documentElement;
+const app = document.getElementById('app')!;
+const home = app.querySelector<HTMLElement>('.home')!;
+const pages = new Map(
+  [...app.querySelectorAll<HTMLElement>('.project')].map((el) => [el.dataset.slug!, el]),
+);
+
+let current: string | null = app.dataset.initial || null;
+let busy = false;
+let homeScroll = 0;
+let homeRevealed = false;
+
+/* ---------- reveal on load ---------- */
+
+function revealHome() {
+  if (homeRevealed) return;
+  homeRevealed = true;
+  const medias = [...home.querySelectorAll<HTMLElement>('.tile__media')];
+  gsap.set(medias, { yPercent: 101 });
+  root.classList.add('ready');
+  gsap.to(medias, {
+    yPercent: 0,
+    duration: 1.2,
+    ease: 'numbers',
+    stagger: { each: 0.05, from: 'start' },
+  });
+}
+
+
+/* ---------- page transitions ---------- */
+
+const lock = (on: boolean) => (root.style.overflow = on ? 'hidden' : '');
+
+async function openProject(slug: string, opts: { push: boolean }) {
+  const page = pages.get(slug);
+  if (!page || busy) return;
+  busy = true;
+  lock(true);
+  homeScroll = scrollY;
+  if (opts.push) history.pushState({ slug }, '', `/work/${slug}`);
+
+  const slides = [...page.querySelectorAll<HTMLElement>('[data-slide]')];
+
+  // Incoming page sits above home, aligned with the current viewport.
+  page.classList.add('is-open', 'is-entering');
+  gsap.set(page, { y: homeScroll });
+  gsap.set(slides, { y: innerHeight });
+
+  await gsap.to(slides, { y: 0, duration: 1.2, ease: 'numbers' });
+
+  // Finish: home is gone, page returns to normal flow, scroll resets without a jump.
+  home.classList.add('is-hidden');
+  page.classList.remove('is-entering');
+  gsap.set([page, ...slides], { clearProps: 'transform' });
+  scrollTo(0, 0);
+
+  current = slug;
+  lock(false);
+  busy = false;
+}
+
+async function closeProject(opts: { push: boolean }) {
+  if (!current || busy) return;
+  const page = pages.get(current)!;
+  busy = true;
+  lock(true);
+  if (opts.push) history.pushState({}, '', '/');
+
+  const s = scrollY;
+  home.classList.remove('is-hidden');
+  page.classList.remove('is-open');
+  page.classList.add('is-leaving');
+  page.style.top = `${-s}px`;
+  scrollTo(0, homeScroll);
+  revealHome();
+
+  await gsap.to(page, { y: innerHeight + s, duration: 1, ease: 'numbers' });
+
+  page.classList.remove('is-leaving');
+  page.style.top = '';
+  gsap.set(page, { clearProps: 'transform' });
+  current = null;
+  lock(false);
+  busy = false;
+}
+
+/* ---------- events ---------- */
+
+home.addEventListener('click', (e) => {
+  const tile = (e.target as HTMLElement).closest<HTMLElement>('a.tile');
+  if (!tile || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  openProject(tile.dataset.slug!, { push: true });
+});
+
+app.addEventListener('click', (e) => {
+  const homeLink = (e.target as HTMLElement).closest('[data-home]');
+  if (!homeLink) return;
+  e.preventDefault();
+  if (current) closeProject({ push: true });
+  else scrollTo({ top: 0 });
+});
+
+/* ---------- header clock ---------- */
+
+const clock = document.getElementById('clock');
+const tick = () => {
+  if (clock) clock.textContent = new Date().toLocaleTimeString('en-GB');
+};
+tick();
+setInterval(tick, 1000);
+
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeProject({ push: true });
+});
+
+addEventListener('popstate', () => {
+  const slug = location.pathname.match(/^\/work\/([^/]+)/)?.[1] ?? null;
+  if (slug && !current) openProject(slug, { push: false });
+  else if (!slug && current) closeProject({ push: false });
+});
+
+/* ---------- init ---------- */
+
+if (current) {
+  root.classList.add('ready'); // opened directly on a project page
+} else {
+  revealHome();
+}

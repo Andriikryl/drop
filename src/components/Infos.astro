@@ -1,0 +1,12 @@
+---
+/** Label cluster: title | category | year | index, with a grey spec label under the category. */
+interface Props { title: string; category: string; year: string; index: number | string; spec: string }
+const { title, category, year, index, spec } = Astro.props;
+---
+<div class="infos">
+  <span class="label" data-hero-pill>{title}</span>
+  <span class="label label--round" data-hero-pill>{category}</span>
+  <span class="label" data-hero-pill>{year}</span>
+  <span class="label label--round label--grey" data-hero-pill>{index}</span>
+  <span class="label label--grey label--spec" data-hero-pill>{spec}</span>
+</div>

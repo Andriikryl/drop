@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import Tile from './Tile.astro';
+import ProjectPage from './ProjectPage.astro';
+import { columns } from '../data/layout';
+import { projects, bySlug } from '../data/projects';
+import '@fontsource/geist-mono/400.css';
+import '../styles/global.css';
+
+interface Props { initial?: string }
+const { initial } = Astro.props;
+const title = initial ? `${bySlug(initial).title} — drop` : 'drop';
+---
+<Base title={title}>
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <div id="app" data-initial={initial ?? ''}>
+    <header class="header">
+      <div class="header__block header__block--nav">
+        <a href="/" data-home>drop</a>
+        <a href="/" data-home class="muted">Projects</a>
+      </div>
+      <div class="header__block header__block--center muted">About</div>
+      <div class="header__block header__block--coords muted">
+        <span>⊙ Online</span>
+        <span id="clock">00:00:00</span>
+      </div>
+      <a class="header__block header__block--cta" href="mailto:hello@example.com">Contact</a>
+    </header>
+
+    <main class:list={['home', { 'is-hidden': !!initial }]}>
+      <div class="grid">
+        {columns.map((col) => (
+          <div class="col">
+            {col.map((block) => (
+              <div class="block">
+                {block.map((stack) => (
+                  <div class="stack">{stack.map((tile) => <Tile tile={tile} />)}</div>
+                ))}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </main>
+
+    {projects.map((p) => <ProjectPage project={p} open={p.slug === initial} />)}
+
+  </div>
+  <script>import '../scripts/app';</script>
+</Base>

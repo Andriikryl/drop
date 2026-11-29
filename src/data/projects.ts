@@ -1,0 +1,38 @@
+export interface Media {
+  /** Placeholder look (hue 0-360; hue % 3 picks light / dark / tinted). Used when `src` is not set. */
+  hue: number;
+  src?: string;
+  type?: 'image' | 'video';
+}
+
+export interface Project {
+  slug: string;
+  title: string;
+  category: string;
+  year: string;
+  /** Second grey label under the category (like "Kinetic" in the reference). */
+  spec: string;
+  role: string;
+  stack: string;
+  description: string;
+  media: Media[];
+  /** Project page is open for visitors. While false, tiles show "In progress" and are not clickable. */
+  ready?: boolean;
+}
+
+const lorem =
+  'Placeholder description. Replace with a short text about the project: what it is, the idea behind it, and the tools used. It can run for several lines and is shown in uppercase.';
+
+const m = (...hues: number[]): Media[] => hues.map((hue) => ({ hue }));
+
+export const projects: Project[] = [
+  { slug: 'isaac', title: 'Isaac', category: 'Interactive', year: '2026', spec: 'Kinetic', role: 'Creative developer', stack: 'Three.js, GSAP', description: lorem, media: m(0, 1, 2, 3, 4, 5) },
+  { slug: 'radio-alice', title: 'Radio Alice', category: 'Interactive', year: '2025', spec: 'Audio', role: 'Creative developer', stack: 'WebGL, Web Audio', description: lorem, media: m(1, 2, 0, 4, 3, 5) },
+  { slug: 'orbit', title: 'Orbit', category: 'WebGL', year: '2026', spec: 'Shader', role: 'Creative developer', stack: 'Three.js, GLSL', description: lorem, media: m(2, 0, 1, 5, 4, 3) },
+  { slug: 'field-notes', title: 'Field Notes', category: 'Generative', year: '2025', spec: 'Particles', role: 'Creative developer', stack: 'Canvas, GSAP', description: lorem, media: m(3, 4, 5, 0, 1, 2) },
+  { slug: 'signal', title: 'Signal', category: 'Motion', year: '2024', spec: 'Typography', role: 'Motion developer', stack: 'GSAP, SplitText', description: lorem, media: m(4, 5, 3, 1, 0, 2) },
+  { slug: 'mono', title: 'Mono', category: 'Generative', year: '2024', spec: 'Type', role: 'Creative developer', stack: 'Three.js', description: lorem, media: m(5, 3, 4, 2, 1, 0) },
+];
+
+export const bySlug = (slug: string) => projects.find((p) => p.slug === slug)!;
+export const indexOf = (slug: string) => projects.findIndex((p) => p.slug === slug) + 1;

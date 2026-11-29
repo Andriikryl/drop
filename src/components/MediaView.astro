@@ -1,0 +1,10 @@
+---
+import type { Media } from '../data/projects';
+interface Props { media: Media }
+const { media } = Astro.props;
+---
+{media.src && media.type === 'video'
+  ? <video src={media.src} autoplay muted loop playsinline></video>
+  : media.src
+    ? <img src={media.src} alt="" />
+    : <div class="ph" data-v={media.hue % 3} style={`--h:${(media.hue * 47) % 360}`}></div>}

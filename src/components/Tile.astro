@@ -1,0 +1,24 @@
+---
+import MediaView from './MediaView.astro';
+import { bySlug, indexOf } from '../data/projects';
+import type { Tile } from '../data/layout';
+interface Props { tile: Tile }
+const { tile } = Astro.props;
+const p = bySlug(tile.slug);
+const Tag = p.ready ? 'a' : 'div';
+---
+<Tag
+  class="tile"
+  href={p.ready ? `/work/${p.slug}` : undefined}
+  aria-disabled={p.ready ? undefined : 'true'}
+  data-slug={p.slug}
+  data-title={p.title}
+  data-category={p.category}
+  data-year={p.year}
+  data-index={indexOf(p.slug)}
+  data-spec={p.spec}
+  style={`--c:${tile.cols};--r:${tile.rows}`}
+>
+  <div class="tile__media"><MediaView media={p.media[tile.media % p.media.length]} /></div>
+  {!p.ready && <span class="tile__status">In progress</span>}
+</Tag>

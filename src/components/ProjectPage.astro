@@ -1,0 +1,51 @@
+---
+import MediaView from './MediaView.astro';
+import Infos from './Infos.astro';
+import { indexOf } from '../data/projects';
+import type { Project } from '../data/projects';
+interface Props { project: Project; open?: boolean }
+const { project: p, open = false } = Astro.props;
+
+// Gallery rhythm: [span, aspect-ratio]. Pairs share the same height.
+const pattern: [number, string][] = [[12, '998/340'], [6, '498/511'], [6, '498/511'], [8, '664/682'], [4, '331/682']];
+const fields = [
+  ['Project', p.title], ['Category', p.category], ['Year', p.year],
+  ['Role', p.role], ['Built with', p.stack], ['Index', String(indexOf(p.slug)).padStart(2, '0')],
+];
+---
+<article class:list={['project', { 'is-open': open }]} data-slug={p.slug}>
+  <section class="hero">
+    <div class="hero__bg" data-slide><MediaView media={p.media[0]} /></div>
+    <div class="hero__infos" data-slide>
+      <Infos title={p.title} category={p.category} year={p.year} index={indexOf(p.slug)} spec={p.spec} />
+    </div>
+  </section>
+
+  <section class="intro" data-slide>
+    <div class="intro__col intro__col--fields">
+      {fields.map(([label, value]) => (
+        <div class="intro__block">
+          <span class="intro__label">{label}</span>
+          <span>{value}</span>
+        </div>
+      ))}
+    </div>
+    <div class="intro__col">
+      <div class="intro__block">
+        <span class="intro__label">Description</span>
+        <p>{p.description}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="gallery" data-slide>
+    {p.media.slice(1).map((media, i) => {
+      const [span, ratio] = pattern[i % pattern.length];
+      return (
+        <div class="gallery__item" style={`grid-column:span ${span};aspect-ratio:${ratio}`}>
+          <MediaView media={media} />
+        </div>
+      );
+    })}
+  </section>
+</article>

@@ -1,0 +1,8 @@
+---
+import Shell from '../../components/Shell.astro';
+import { projects } from '../../data/projects';
+
+export const getStaticPaths = () => projects.filter((p) => p.ready).map((p) => ({ params: { slug: p.slug } }));
+const { slug } = Astro.params;
+---
+<Shell initial={slug} />
