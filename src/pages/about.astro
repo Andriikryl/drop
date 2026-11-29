@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import { about } from '../data/about';
+---
+<Base title={`About — ${about.name}`} description={about.bio}>
+  <Header current="about" />
+  <main class="about">
+    <section class="about__row">
+      <div class="about__label">About</div>
+      <div class="about__body">
+        <h1 class="about__name">{about.name}</h1>
+        <p>{about.title} · {about.location}</p>
+        <p>{about.bio}</p>
+      </div>
+    </section>
+
+    <section class="about__row">
+      <div class="about__label">Experience</div>
+      <div class="about__body">
+        {about.experience.map((job) => (
+          <article class="job">
+            <div class="about__job">
+              <span class="muted">{job.period}</span>
+              <span>{job.role} — {job.company}</span>
+              <span class="muted about__job-desc">{job.place}</span>
+            </div>
+            <p>{job.description}</p>
+            {job.projects.map((project, i) => (
+              <div class="project-item">
+                <h2 class="project-item__title">{i + 1}. {project.title}</h2>
+                <p>{project.description}</p>
+                <ul class="points">
+                  {project.points.map((point) => <li>{point}</li>)}
+                </ul>
+              </div>
+            ))}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="about__row">
+      <div class="about__label">Skills</div>
+      <ul class="about__body about__list">
+        {about.skills.map((s) => (
+          <li class="about__job"><span class="muted">{s.label}</span><span>{s.items}</span></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="about__row">
+      <div class="about__label">Education</div>
+      <ul class="about__body about__list">
+        {about.education.map((e) => (
+          <li class="about__job"><span class="muted">{e.period}</span><span>{e.title}<br /><span class="muted">{e.place}</span></span></li>
+        ))}
+        {about.courses.map((c) => (
+          <li class="about__job"><span class="muted">{c.period}</span><a href={c.href} rel="noopener">{c.title}</a></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="about__row">
+      <div class="about__label">Languages</div>
+      <ul class="about__body about__list">
+        {about.languages.map((l) => (
+          <li class="about__job"><span>{l.label}</span><span class="muted">{l.level}</span></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="about__row">
+      <div class="about__label">Contacts</div>
+      <ul class="about__body about__list">
+        {about.contacts.map((c) => (
+          <li class="about__job"><span class="muted">{c.label}</span><a href={c.href} rel="noopener">{c.text}</a></li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</Base>

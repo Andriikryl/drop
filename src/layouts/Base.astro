@@ -1,12 +1,16 @@
 ---
-interface Props { title?: string }
-const { title = 'drop' } = Astro.props;
+import '@fontsource/geist-mono/400.css';
+import '../styles/global.css';
+
+interface Props { title?: string; description?: string }
+const { title = 'drop', description } = Astro.props;
 ---
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
+    {description && <meta name="description" content={description} />}
     <link rel="icon" href="/favicon.ico" />
     <title>{title}</title>
   </head>
@@ -14,9 +18,3 @@ const { title = 'drop' } = Astro.props;
     <slot />
   </body>
 </html>
-<style is:global>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #0a0a0a; color: #eee; font-family: system-ui, sans-serif; }
-  a { color: inherit; }
-</style>

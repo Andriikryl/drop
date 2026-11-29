@@ -1,0 +1,25 @@
+---
+import { about } from '../data/about';
+interface Props { current?: 'home' | 'about' }
+const { current = 'home' } = Astro.props;
+---
+<header class="header">
+  <div class="header__block header__block--nav">
+    <a href="/" data-home>drop</a>
+    <a href="/" data-home class:list={{ muted: current !== 'home' }}>Projects</a>
+  </div>
+  <a class:list={['header__block', 'header__block--center', { muted: current !== 'about' }]} href="/about">About</a>
+  <div class="header__block header__block--coords muted">
+    <span>⊙ Online</span>
+    <span id="clock">00:00:00</span>
+  </div>
+  <a class="header__block header__block--cta" href={about.contacts[0].href}>Contact</a>
+</header>
+<script>
+  const clock = document.getElementById('clock');
+  const tick = () => {
+    if (clock) clock.textContent = new Date().toLocaleTimeString('en-GB');
+  };
+  tick();
+  setInterval(tick, 1000);
+</script>

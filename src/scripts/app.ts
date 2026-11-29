@@ -107,15 +107,6 @@ app.addEventListener('click', (e) => {
   else scrollTo({ top: 0 });
 });
 
-/* ---------- header clock ---------- */
-
-const clock = document.getElementById('clock');
-const tick = () => {
-  if (clock) clock.textContent = new Date().toLocaleTimeString('en-GB');
-};
-tick();
-setInterval(tick, 1000);
-
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeProject({ push: true });
 });
