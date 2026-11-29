@@ -19,6 +19,8 @@ const Tag = p.ready ? 'a' : 'div';
   data-spec={p.spec}
   style={`--c:${tile.cols};--r:${tile.rows}`}
 >
-  <div class="tile__media"><MediaView media={p.media[tile.media % p.media.length]} /></div>
-  {!p.ready && <span class="tile__status">In progress</span>}
+  <div class="tile__media">
+    <MediaView media={p.media[tile.media % p.media.length]} />
+    {!p.ready && <span class="tile__status">In progress</span>}
+  </div>
 </Tag>
