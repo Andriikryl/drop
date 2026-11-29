@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import { demos } from '../lib/demos';
+---
+<Base title="drop">
+  <main>
+    <h1>drop</h1>
+    <ul>
+      {demos.map((d) => (
+        <li>
+          <a href={`/demos/${d.slug}`}>
+            <strong>{d.title}</strong>
+            <span>{d.description}</span>
+            <small>{d.date} · {d.tags?.join(', ')}</small>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Base>
+<style>
+  main { max-width: 960px; margin: 0 auto; padding: 4rem 1.5rem; }
+  ul { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  a { display: grid; gap: .4rem; padding: 1.25rem; border: 1px solid #333; border-radius: 12px; text-decoration: none; }
+  a:hover { border-color: #888; }
+  span, small { color: #999; }
+</style>

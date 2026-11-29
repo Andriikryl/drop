@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import { demos } from '../../lib/demos';
+
+export function getStaticPaths() {
+  return demos.map((d) => ({ params: { slug: d.slug }, props: d }));
+}
+const demo = Astro.props;
+---
+<Base title={`${demo.title} — drop`}>
+  <a class="back" href="/">← back</a>
+  <div id="stage" data-slug={demo.slug}></div>
+</Base>
+<style>
+  #stage { position: fixed; inset: 0; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 10; text-decoration: none; }
+</style>
+<script>
+  import type { DemoMount } from '../../lib/demos';
+  const loaders = import.meta.glob<{ default: DemoMount }>('../../demos/*/index.ts');
+  const stage = document.getElementById('stage')!;
+  const slug = stage.dataset.slug!;
+  const load = loaders[`../../demos/${slug}/index.ts`];
+  load().then((m) => m.default(stage));
+</script>
