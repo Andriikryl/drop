@@ -310,7 +310,12 @@ const mount: DemoMount = (container) => {
     if (drawing) {
       if (drawing.r > 6 && shapes.length < MAX_SHAPES) {
         const wpos = toWorld(drawing.x, drawing.y);
-        shapes.push(makeShape(wpos.x, wpos.y, drawing.r / scale, t, mulberry32(Math.floor(t))));
+        // Born "already grown": the ring the user just drew must not replay the grow-in animation.
+        const ring = makeShape(wpos.x, wpos.y, drawing.r / scale, t - REVEAL_MS, mulberry32(Math.floor(t)));
+        // Start the drift at zero offset so the ring does not jump when the drawing preview is replaced.
+        ring.phx = -((t / 1000 / ring.px) * Math.PI * 2);
+        ring.phy = -((t / 1000 / ring.py) * Math.PI * 2);
+        shapes.push(ring);
         revealEnd = Math.min(revealEnd, t); // new rings never delay the drift
       }
       drawing = null;
