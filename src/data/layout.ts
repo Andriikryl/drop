@@ -19,20 +19,20 @@ const g = (slug: string, media: number, cols: number, rows: number): Tile => ({ 
 
 export const columns: Block[][] = [
   [
-    [[g('isaac', 0, 2, 3)], [g('isaac', 1, 2, 2), g('orbit', 0, 2, 1)]],
+    [[g('isaac', 0, 2, 3)], [g('isaac', 1, 2, 2), g('signal', 1, 2, 1)]],
     [[g('signal', 0, 4, 2)]],
     [[g('mono', 0, 2, 2)], [g('radio-alice', 1, 2, 2)]],
-    [[g('field-notes', 0, 1, 2)], [g('orbit', 1, 3, 2)]],
+    [[g('field-notes', 0, 1, 2)], [g('mono', 1, 3, 2)]],
   ],
   [
-    [[g('orbit', 2, 4, 2)]],
+    [[g('bubbles', 2, 4, 2)]],
     [[g('radio-alice', 0, 2, 2)], [g('isaac', 2, 2, 1), g('signal', 1, 2, 1)]],
     [[g('field-notes', 1, 2, 3)], [g('mono', 1, 2, 3)]],
     [[g('isaac', 3, 4, 1)]],
   ],
   [
     [[g('signal', 2, 1, 2)], [g('mono', 2, 3, 2)]],
-    [[g('radio-alice', 2, 2, 3)], [g('field-notes', 2, 2, 2), g('orbit', 1, 2, 1)]],
+    [[g('radio-alice', 2, 2, 3)], [g('field-notes', 2, 2, 2), g('isaac', 2, 2, 1)]],
     [[g('isaac', 1, 4, 2)]],
     [[g('field-notes', 1, 2, 2)], [g('signal', 1, 2, 2)]],
   ],

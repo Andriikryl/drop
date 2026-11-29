@@ -7,6 +7,27 @@ CustomEase.create('numbers', '0.76,0,0.24,1');
 const root = document.documentElement;
 const app = document.getElementById('app')!;
 const home = app.querySelector<HTMLElement>('.home')!;
+const demoLoaders = import.meta.glob<{ default: (el: HTMLElement) => (() => void) | void }>('../demos/*/index.ts');
+const demoDisposers = new Map<string, () => void>();
+
+/** Start the live demo inside a project hero, if the project has one. */
+async function mountDemo(slug: string) {
+  const page = pages.get(slug);
+  const host = page?.querySelector<HTMLElement>('[data-demo]');
+  if (!host || demoDisposers.has(slug)) return;
+  const load = demoLoaders[`../demos/${host.dataset.demo}/index.ts`];
+  if (!load) return;
+  demoDisposers.set(slug, () => {}); // guard against double mounting while loading
+  const mod = await load();
+  const dispose = mod.default(host);
+  demoDisposers.set(slug, dispose ?? (() => {}));
+}
+
+function unmountDemo(slug: string) {
+  demoDisposers.get(slug)?.();
+  demoDisposers.delete(slug);
+}
+
 const pages = new Map(
   [...app.querySelectorAll<HTMLElement>('.project')].map((el) => [el.dataset.slug!, el]),
 );
@@ -51,6 +72,7 @@ async function openProject(slug: string, opts: { push: boolean }) {
   page.classList.add('is-open', 'is-entering');
   gsap.set(page, { y: homeScroll });
   gsap.set(slides, { y: innerHeight });
+  mountDemo(slug);
 
   await gsap.to(slides, { y: 0, duration: 1.2, ease: 'numbers' });
 
@@ -85,6 +107,7 @@ async function closeProject(opts: { push: boolean }) {
   page.classList.remove('is-leaving');
   page.style.top = '';
   gsap.set(page, { clearProps: 'transform' });
+  unmountDemo(page.dataset.slug!);
   current = null;
   lock(false);
   busy = false;
@@ -121,6 +144,7 @@ addEventListener('popstate', () => {
 
 if (current) {
   root.classList.add('ready'); // opened directly on a project page
+  mountDemo(current);
 } else {
   revealHome();
 }

@@ -75,6 +75,7 @@ a { color: inherit; text-decoration: none; }
   height: calc(var(--r) * var(--unit) + (var(--r) - 1) * var(--gap));
 }
 .tile__media { position: absolute; inset: 0; }
+.tile__media img { object-position: var(--pos, 50% 50%); transform: scale(var(--zoom, 1)); transform-origin: var(--pos, 50% 50%); }
 .tile__status { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; padding: 0 4px; overflow: hidden; }
 a.tile { cursor: pointer; }
 .js:not(.ready) .home .tile__media { visibility: hidden; }

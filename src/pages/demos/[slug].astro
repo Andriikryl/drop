@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
 import { demos } from '../../lib/demos';
 
 export function getStaticPaths() {
@@ -8,12 +9,11 @@ export function getStaticPaths() {
 const demo = Astro.props;
 ---
 <Base title={`${demo.title} — drop`}>
-  <a class="back" href="/">← back</a>
+  <Header />
   <div id="stage" data-slug={demo.slug}></div>
 </Base>
 <style>
   #stage { position: fixed; inset: 0; }
-  .back { position: fixed; top: 1rem; left: 1rem; z-index: 10; text-decoration: none; }
 </style>
 <script>
   import type { DemoMount } from '../../lib/demos';

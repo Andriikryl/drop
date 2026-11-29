@@ -8,6 +8,8 @@ const { project: p, open = false } = Astro.props;
 
 // Gallery rhythm: [span, aspect-ratio]. Pairs share the same height.
 const pattern: [number, string][] = [[12, '998/340'], [6, '498/511'], [6, '498/511'], [8, '664/682'], [4, '331/682']];
+// Only real media is shown in the gallery; placeholder frames stay hidden.
+const galleryMedia = p.media.slice(1).filter((m) => m.src);
 const fields = [
   ['Project', p.title], ['Category', p.category], ['Year', p.year],
   ['Role', p.role], ['Built with', p.stack], ['Index', String(indexOf(p.slug)).padStart(2, '0')],
@@ -15,7 +17,9 @@ const fields = [
 ---
 <article class:list={['project', { 'is-open': open }]} data-slug={p.slug}>
   <section class="hero">
-    <div class="hero__bg" data-slide><MediaView media={p.media[0]} /></div>
+    <div class="hero__bg" data-slide data-demo={p.demo}>
+      {!p.demo && <MediaView media={p.media[0]} />}
+    </div>
     <div class="hero__infos" data-slide>
       <Infos title={p.title} category={p.category} year={p.year} index={indexOf(p.slug)} spec={p.spec} />
     </div>
@@ -38,8 +42,9 @@ const fields = [
     </div>
   </section>
 
+  {galleryMedia.length > 0 && (
   <section class="gallery" data-slide>
-    {p.media.slice(1).map((media, i) => {
+    {galleryMedia.map((media, i) => {
       const [span, ratio] = pattern[i % pattern.length];
       return (
         <div class="gallery__item" style={`grid-column:span ${span};aspect-ratio:${ratio}`}>
@@ -48,4 +53,5 @@ const fields = [
       );
     })}
   </section>
+  )}
 </article>

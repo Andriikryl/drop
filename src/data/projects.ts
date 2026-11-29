@@ -18,6 +18,10 @@ export interface Project {
   media: Media[];
   /** Project page is open for visitors. While false, tiles show "In progress" and are not clickable. */
   ready?: boolean;
+  /** Slug of a demo in src/demos/ that runs live inside the project hero. */
+  demo?: string;
+  /** Static preview used by the tiles on the home grid (a real image replaces the empty frame). */
+  poster?: string;
 }
 
 const lorem =
@@ -28,7 +32,11 @@ const m = (...hues: number[]): Media[] => hues.map((hue) => ({ hue }));
 export const projects: Project[] = [
   { slug: 'isaac', title: 'Isaac', category: 'Interactive', year: '2026', spec: 'Kinetic', role: 'Creative developer', stack: 'Three.js, GSAP', description: lorem, media: m(0, 1, 2, 3, 4, 5) },
   { slug: 'radio-alice', title: 'Radio Alice', category: 'Interactive', year: '2025', spec: 'Audio', role: 'Creative developer', stack: 'WebGL, Web Audio', description: lorem, media: m(1, 2, 0, 4, 3, 5) },
-  { slug: 'orbit', title: 'Orbit', category: 'WebGL', year: '2026', spec: 'Shader', role: 'Creative developer', stack: 'Three.js, GLSL', description: lorem, media: m(2, 0, 1, 5, 4, 3) },
+  {
+    slug: 'bubbles', title: 'Bubbles', category: 'WebGL', year: '2026', spec: 'Shader', role: 'Creative developer', stack: 'WebGL2, GLSL',
+    description: "A study of the bubble opening from Yichen Xie's portfolio, as described on Codrops. Thin outlines blended with a smooth minimum on the GPU. Click a bubble to bounce it, double-click to pop it, drag on empty space to draw a new one.",
+    media: m(2, 0, 1, 5, 4, 3), ready: true, demo: 'bubbles', poster: '/media/bubbles.svg',
+  },
   { slug: 'field-notes', title: 'Field Notes', category: 'Generative', year: '2025', spec: 'Particles', role: 'Creative developer', stack: 'Canvas, GSAP', description: lorem, media: m(3, 4, 5, 0, 1, 2) },
   { slug: 'signal', title: 'Signal', category: 'Motion', year: '2024', spec: 'Typography', role: 'Motion developer', stack: 'GSAP, SplitText', description: lorem, media: m(4, 5, 3, 1, 0, 2) },
   { slug: 'mono', title: 'Mono', category: 'Generative', year: '2024', spec: 'Type', role: 'Creative developer', stack: 'Three.js', description: lorem, media: m(5, 3, 4, 2, 1, 0) },
