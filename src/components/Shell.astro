@@ -14,8 +14,9 @@ interface Props {
 const { initial, seo = {} } = Astro.props;
 ---
 <Base {...seo}>
-  <script is:inline>document.documentElement.classList.add('js')</script>
+  <script is:inline src="/boot.js"></script>
   <div id="app" data-initial={initial ?? ''} data-home-title={site.title}>
+    <div class="preloader" aria-hidden="true"><span class="label"><span class="preloader__t">{site.author}</span></span></div>
     <Header />
 
     <main class:list={['home', { 'is-hidden': !!initial }]}>

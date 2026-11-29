@@ -15,6 +15,24 @@ export default defineConfig({
       filter: (page) => !new URL(page).pathname.startsWith('/demos/'),
     }),
   ],
+  security: {
+    // Astro hashes its own scripts/styles and writes the CSP <meta> tag per page.
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data:",
+        "font-src 'self' data:", // fontsource inlines small fonts as data: URIs
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ],
+      // tiles are sized with style="--c:2;--r:3" attributes, so inline style attributes are allowed
+      styleDirective: {
+        resources: ["'self'", { resource: "'unsafe-inline'", kind: 'attribute' }],
+      },
+    },
+  },
   vite: {
     plugins: [glsl()],
   },

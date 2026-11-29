@@ -159,3 +159,20 @@ a.header__block--center:hover { color: #fff; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 .intro__title { font: inherit; margin: 0; }
+
+/* ---------- preloader ---------- */
+.preloader { display: none; }
+.preload .preloader {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--bg);
+  animation: preload-failsafe 0s 6s forwards; /* never trap the page if scripts fail */
+}
+@keyframes preload-failsafe { to { visibility: hidden; } }
+.preloader .label { overflow: hidden; }
+.preloader__t { display: block; }
+
+/* ---------- tile hover / focus ---------- */
+a.tile:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
+.tile__media :is(img, video) { transition: transform 0.7s cubic-bezier(0.76, 0, 0.24, 1); }
+@media (hover: hover) {
+  a.tile:hover .tile__media img { transform: scale(calc(var(--zoom, 1) * 1.05)); }
+}

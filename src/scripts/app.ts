@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
+import { jumpTo, setScrollLocked } from './smooth';
 
 gsap.registerPlugin(CustomEase);
 CustomEase.create('numbers', '0.76,0,0.24,1');
@@ -54,9 +55,35 @@ function revealHome() {
 }
 
 
+/* ---------- preloader (first visit of a session, home only) ---------- */
+
+const preloader = app.querySelector<HTMLElement>('.preloader');
+
+function runPreloader() {
+  const text = preloader!.querySelector<HTMLElement>('.preloader__t')!;
+  try {
+    sessionStorage.setItem('seen', '1');
+  } catch {
+    /* private mode: preloader simply shows again next time */
+  }
+  setScrollLocked(true);
+  const tl = gsap.timeline({
+    onComplete: () => {
+      root.classList.remove('preload');
+      gsap.set(preloader, { clearProps: 'all' });
+      setScrollLocked(false);
+    },
+  });
+  tl.fromTo(text, { yPercent: 110 }, { yPercent: 0, duration: 0.7, ease: 'numbers' })
+    .to({}, { duration: 0.35 })
+    .to(text, { yPercent: -110, duration: 0.5, ease: 'numbers' })
+    .to(preloader, { yPercent: -100, duration: 0.8, ease: 'numbers' }, '-=0.2')
+    .add(revealHome, '-=0.5'); // tiles start sliding in while the cover lifts
+}
+
 /* ---------- page transitions ---------- */
 
-const lock = (on: boolean) => (root.style.overflow = on ? 'hidden' : '');
+const lock = setScrollLocked;
 
 async function openProject(slug: string, opts: { push: boolean }) {
   const page = pages.get(slug);
@@ -81,7 +108,7 @@ async function openProject(slug: string, opts: { push: boolean }) {
   home.classList.add('is-hidden');
   page.classList.remove('is-entering');
   gsap.set([page, ...slides], { clearProps: 'transform' });
-  scrollTo(0, 0);
+  jumpTo(0);
 
   current = slug;
   lock(false);
@@ -101,7 +128,7 @@ async function closeProject(opts: { push: boolean }) {
   page.classList.remove('is-open');
   page.classList.add('is-leaving');
   page.style.top = `${-s}px`;
-  scrollTo(0, homeScroll);
+  jumpTo(homeScroll);
   revealHome();
 
   await gsap.to(page, { y: innerHeight + s, duration: 1, ease: 'numbers' });
@@ -129,7 +156,7 @@ app.addEventListener('click', (e) => {
   if (!homeLink) return;
   e.preventDefault();
   if (current) closeProject({ push: true });
-  else scrollTo({ top: 0 });
+  else jumpTo(0);
 });
 
 addEventListener('keydown', (e) => {
@@ -147,6 +174,8 @@ addEventListener('popstate', () => {
 if (current) {
   root.classList.add('ready'); // opened directly on a project page
   mountDemo(current);
+} else if (preloader && root.classList.contains('preload')) {
+  runPreloader();
 } else {
   revealHome();
 }
