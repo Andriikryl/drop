@@ -2,8 +2,23 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import { about } from '../data/about';
+import { site, personLd, snippet } from '../data/site';
+
+const siteUrl = Astro.site!.origin;
+const description = snippet(about.bio);
+const jsonLd = [
+  {
+    '@type': 'ProfilePage',
+    '@id': `${siteUrl}/about/#page`,
+    url: `${siteUrl}/about/`,
+    name: `About — ${about.name}`,
+    inLanguage: 'en',
+    mainEntity: { '@id': `${siteUrl}/#person` },
+  },
+  personLd(siteUrl),
+];
 ---
-<Base title={`About — ${about.name}`} description={about.bio}>
+<Base title={`About — ${about.name} | ${site.title.split(' — ')[1]}`} description={description} type="article" jsonLd={jsonLd}>
   <Header current="about" />
   <main class="about">
     <section class="about__row">

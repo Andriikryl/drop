@@ -152,3 +152,10 @@ a.header__block--center:hover { color: #fff; }
 .project-item { margin-top: calc(var(--s) * 3); }
 .project-item__title { font: inherit; margin: 0 0 var(--s); }
 .points { margin: 0; padding-left: calc(var(--s) * 2); display: grid; gap: var(--s); }
+
+/* visually hidden, still read by crawlers and screen readers */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.intro__title { font: inherit; margin: 0; }

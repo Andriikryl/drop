@@ -4,18 +4,22 @@ import Header from './Header.astro';
 import Tile from './Tile.astro';
 import ProjectPage from './ProjectPage.astro';
 import { columns } from '../data/layout';
-import { projects, bySlug } from '../data/projects';
+import { projects } from '../data/projects';
+import { site } from '../data/site';
 
-interface Props { initial?: string }
-const { initial } = Astro.props;
-const title = initial ? `${bySlug(initial).title} — drop` : 'drop';
+interface Props {
+  initial?: string;
+  seo?: Record<string, unknown>;
+}
+const { initial, seo = {} } = Astro.props;
 ---
-<Base title={title}>
+<Base {...seo}>
   <script is:inline>document.documentElement.classList.add('js')</script>
-  <div id="app" data-initial={initial ?? ''}>
+  <div id="app" data-initial={initial ?? ''} data-home-title={site.title}>
     <Header />
 
     <main class:list={['home', { 'is-hidden': !!initial }]}>
+      {!initial && <h1 class="sr-only">{site.title}</h1>}
       <div class="grid">
         {columns.map((col) => (
           <div class="col">

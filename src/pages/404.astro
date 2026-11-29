@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+---
+<Base title="Page not found | drop" description="This page does not exist." noindex>
+  <Header />
+  <main class="notfound">
+    <h1 class="notfound__title">404 — Page not found</h1>
+    <p><a href="/">Back to projects</a></p>
+  </main>
+</Base>
+<style>
+  .notfound { min-height: 100svh; display: grid; place-content: center; text-align: center; gap: 1rem; padding: 0 var(--s); }
+  .notfound__title { font: inherit; margin: 0; }
+  a { text-decoration: underline; }
+</style>

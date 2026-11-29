@@ -26,5 +26,6 @@ const [pos, zoom] = crops[tile.media % crops.length];
   <div class="tile__media" style={p.poster ? `--pos:${pos};--zoom:${zoom}` : undefined}>
     <MediaView media={media} />
     {!p.ready && <span class="tile__status">In progress</span>}
+    {p.ready && <span class="sr-only">{p.title} — {p.category}, {p.year}</span>}
   </div>
 </Tag>

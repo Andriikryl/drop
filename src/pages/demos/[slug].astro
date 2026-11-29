@@ -8,7 +8,7 @@ export function getStaticPaths() {
 }
 const demo = Astro.props;
 ---
-<Base title={`${demo.title} — drop`}>
+<Base title={`${demo.title} — demo | drop`} description={demo.description} noindex>
   <Header />
   <div id="stage" data-slug={demo.slug}></div>
 </Base>

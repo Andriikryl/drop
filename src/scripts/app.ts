@@ -65,6 +65,7 @@ async function openProject(slug: string, opts: { push: boolean }) {
   lock(true);
   homeScroll = scrollY;
   if (opts.push) history.pushState({ slug }, '', `/work/${slug}`);
+  document.title = page.dataset.title ?? document.title;
 
   const slides = [...page.querySelectorAll<HTMLElement>('[data-slide]')];
 
@@ -93,6 +94,7 @@ async function closeProject(opts: { push: boolean }) {
   busy = true;
   lock(true);
   if (opts.push) history.pushState({}, '', '/');
+  document.title = app.dataset.homeTitle ?? document.title;
 
   const s = scrollY;
   home.classList.remove('is-hidden');

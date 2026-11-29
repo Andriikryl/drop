@@ -2,6 +2,7 @@
 import MediaView from './MediaView.astro';
 import Infos from './Infos.astro';
 import { indexOf } from '../data/projects';
+import { site } from '../data/site';
 import type { Project } from '../data/projects';
 interface Props { project: Project; open?: boolean }
 const { project: p, open = false } = Astro.props;
@@ -15,7 +16,7 @@ const fields = [
   ['Role', p.role], ['Built with', p.stack], ['Index', String(indexOf(p.slug)).padStart(2, '0')],
 ];
 ---
-<article class:list={['project', { 'is-open': open }]} data-slug={p.slug}>
+<article class:list={['project', { 'is-open': open }]} data-slug={p.slug} data-title={`${p.title} — ${p.category} | ${site.author}`}>
   <section class="hero">
     <div class="hero__bg" data-slide data-demo={p.demo}>
       {!p.demo && <MediaView media={p.media[0]} />}
@@ -30,7 +31,7 @@ const fields = [
       {fields.map(([label, value]) => (
         <div class="intro__block">
           <span class="intro__label">{label}</span>
-          <span>{value}</span>
+          {label === 'Project' && open ? <h1 class="intro__title">{value}</h1> : <span>{value}</span>}
         </div>
       ))}
     </div>

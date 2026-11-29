@@ -22,6 +22,8 @@ export interface Project {
   demo?: string;
   /** Static preview used by the tiles on the home grid (a real image replaces the empty frame). */
   poster?: string;
+  /** 1200x630 social preview (Open Graph). Falls back to the site default. */
+  og?: string;
 }
 
 const lorem =
@@ -35,7 +37,7 @@ export const projects: Project[] = [
   {
     slug: 'bubbles', title: 'Bubbles', category: 'WebGL', year: '2026', spec: 'Shader', role: 'Creative developer', stack: 'WebGL2, GLSL',
     description: "A study of the bubble opening from Yichen Xie's portfolio, as described on Codrops. Thin outlines blended with a smooth minimum on the GPU. Click a bubble to bounce it, double-click to pop it, drag on empty space to draw a new one.",
-    media: m(2, 0, 1, 5, 4, 3), ready: true, demo: 'bubbles', poster: '/media/bubbles.svg',
+    media: m(2, 0, 1, 5, 4, 3), ready: true, demo: 'bubbles', poster: '/media/bubbles.svg', og: '/og/bubbles.png',
   },
   { slug: 'field-notes', title: 'Field Notes', category: 'Generative', year: '2025', spec: 'Particles', role: 'Creative developer', stack: 'Canvas, GSAP', description: lorem, media: m(3, 4, 5, 0, 1, 2) },
   { slug: 'signal', title: 'Signal', category: 'Motion', year: '2024', spec: 'Typography', role: 'Motion developer', stack: 'GSAP, SplitText', description: lorem, media: m(4, 5, 3, 1, 0, 2) },

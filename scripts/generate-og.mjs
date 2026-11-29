@@ -1,0 +1,92 @@
+// Generates social preview images and icons from vector sources.
+// Run: pnpm og
+import sharp from 'sharp';
+import { writeFile } from 'node:fs/promises';
+
+const BG = '#f4efe6';
+const INK = '#1a1714';
+const FONT = "Menlo, 'DejaVu Sans Mono', 'Courier New', monospace";
+
+const compositions = {
+  a: [[-430, -110, 250], [-120, -230, 140], [110, 40, 290], [-260, 210, 120], [420, -190, 170], [520, 210, 230], [-620, 130, 130], [20, -400, 120], [300, 320, 110]],
+  b: [[-300, -180, 300], [150, -120, 180], [420, 120, 260], [-120, 230, 170], [-560, 220, 150], [40, 420, 130], [640, -250, 150], [250, -380, 110]],
+};
+
+/** Thin rings with heavier nodes where they cross, like the Bubbles demo. */
+function rings(comp, W, H, scale) {
+  const sx = (x) => W / 2 + x * scale;
+  const sy = (y) => H / 2 - y * scale;
+  let out = `<g fill="none" stroke="${INK}" stroke-width="1.4">`;
+  for (const [x, y, r] of comp) out += `<circle cx="${sx(x)}" cy="${sy(y)}" r="${r * scale}"/>`;
+  out += `</g><g fill="${INK}">`;
+  for (let i = 0; i < comp.length; i++) {
+    for (let j = i + 1; j < comp.length; j++) {
+      const [x0, y0, r0] = comp[i];
+      const [x1, y1, r1] = comp[j];
+      const d = Math.hypot(x1 - x0, y1 - y0);
+      if (d > r0 + r1 || d < Math.abs(r0 - r1) || d === 0) continue;
+      const a = (r0 * r0 - r1 * r1 + d * d) / (2 * d);
+      const h = Math.sqrt(Math.max(r0 * r0 - a * a, 0));
+      const xm = x0 + (a * (x1 - x0)) / d;
+      const ym = y0 + (a * (y1 - y0)) / d;
+      for (const s of [1, -1]) {
+        out += `<circle cx="${sx(xm + (s * h * (y1 - y0)) / d)}" cy="${sy(ym - (s * h * (x1 - x0)) / d)}" r="3.2"/>`;
+      }
+    }
+  }
+  return out + '</g>';
+}
+
+/** Label pills in the site's style: black, white mono text, optional round / grey. */
+function pills(rows, x, y) {
+  const fs = 26, h = 44, pad = 14, cw = fs * 0.602;
+  let out = '';
+  rows.forEach((row, ri) => {
+    let cx = x;
+    for (const { text, round, grey } of row) {
+      const w = Math.ceil(text.length * cw + pad * 2);
+      out += `<rect x="${cx}" y="${y + ri * (h + 3)}" width="${w}" height="${h}" rx="${round ? h / 2 : 0}" fill="${grey ? '#767676' : '#000'}"/>`;
+      out += `<text x="${cx + pad}" y="${y + ri * (h + 3) + h / 2 + fs * 0.34}" font-family="${FONT}" font-size="${fs}" fill="#fff">${text}</text>`;
+      cx += w + 3;
+    }
+  });
+  return out;
+}
+
+const card = (comp, rows) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="${BG}"/>
+${rings(comp, 1200, 630, 0.833)}
+${pills(rows, 56, 56)}
+</svg>`;
+
+const png = (svg, file) => sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(file);
+
+await png(
+  card(compositions.a, [
+    [{ text: 'ANDRII KRYLIUK' }, { text: 'FRONT-END DEVELOPER', round: true }],
+    [{ text: 'ODESSA, UA', grey: true }],
+  ]),
+  'public/og/default.png',
+);
+await png(
+  card(compositions.b, [
+    [{ text: 'BUBBLES' }, { text: 'WEBGL', round: true }, { text: '2026' }],
+    [{ text: 'ANDRII KRYLIUK', grey: true }],
+  ]),
+  'public/og/bubbles.png',
+);
+
+// icons
+const iconSvg = await sharp('public/favicon.svg').resize(180, 180).png().toBuffer();
+await writeFile('public/apple-touch-icon.png', iconSvg);
+
+// favicon.ico = ICO container holding a 48x48 PNG
+const png48 = await sharp('public/favicon.svg').resize(48, 48).png().toBuffer();
+const header = Buffer.alloc(22);
+header.writeUInt16LE(0, 0); header.writeUInt16LE(1, 2); header.writeUInt16LE(1, 4);
+header.writeUInt8(48, 6); header.writeUInt8(48, 7); header.writeUInt8(0, 8); header.writeUInt8(0, 9);
+header.writeUInt16LE(1, 10); header.writeUInt16LE(32, 12);
+header.writeUInt32LE(png48.length, 14); header.writeUInt32LE(22, 18);
+await writeFile('public/favicon.ico', Buffer.concat([header, png48]));
+
+console.log('og images and icons generated');

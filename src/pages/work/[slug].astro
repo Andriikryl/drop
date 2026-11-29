@@ -1,8 +1,46 @@
 ---
 import Shell from '../../components/Shell.astro';
-import { projects } from '../../data/projects';
+import { projects, bySlug } from '../../data/projects';
+import { site, snippet } from '../../data/site';
 
 export const getStaticPaths = () => projects.filter((p) => p.ready).map((p) => ({ params: { slug: p.slug } }));
+
 const { slug } = Astro.params;
+const p = bySlug(slug!);
+const siteUrl = Astro.site!.origin;
+const url = `${siteUrl}/work/${p.slug}/`;
+const image = p.og ?? site.ogImage;
+const title = `${p.title} — ${p.category} | ${site.author}`;
+const description = snippet(p.description);
+
+const seo = {
+  title,
+  description,
+  image,
+  imageAlt: `${p.title}: ${p.category} project by ${site.author}`,
+  type: 'article' as const,
+  jsonLd: [
+    {
+      '@type': 'CreativeWork',
+      '@id': `${url}#work`,
+      name: p.title,
+      description: p.description,
+      url,
+      image: new URL(image, siteUrl).href,
+      dateCreated: p.year,
+      genre: p.category,
+      keywords: p.stack,
+      inLanguage: 'en',
+      creator: { '@id': `${siteUrl}/#person` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Projects', item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 2, name: p.title, item: url },
+      ],
+    },
+  ],
+};
 ---
-<Shell initial={slug} />
+<Shell initial={p.slug} seo={seo} />

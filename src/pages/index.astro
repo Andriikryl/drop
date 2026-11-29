@@ -1,4 +1,21 @@
 ---
 import Shell from '../components/Shell.astro';
+import { site, personLd } from '../data/site';
+
+const siteUrl = Astro.site!.origin;
+const seo = {
+  jsonLd: [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}/#website`,
+      url: `${siteUrl}/`,
+      name: site.name,
+      description: site.description,
+      inLanguage: 'en',
+      publisher: { '@id': `${siteUrl}/#person` },
+    },
+    personLd(siteUrl),
+  ],
+};
 ---
-<Shell />
+<Shell seo={seo} />
