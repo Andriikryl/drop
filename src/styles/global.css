@@ -103,8 +103,9 @@ a.tile { cursor: pointer; }
 .hero__bg { position: absolute; inset: 0; }
 .hero__infos {
   position: absolute; inset: 0; pointer-events: none;
-  display: grid; justify-content: center; align-content: start;
-  padding-top: calc(var(--hero-h) * 0.17);
+  /* bottom-left corner: keeps the middle of the hero (and the demo) free */
+  display: grid; justify-content: start; align-content: end;
+  padding: 0 var(--s) var(--s);
 }
 
 .intro {
