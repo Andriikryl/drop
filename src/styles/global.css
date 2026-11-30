@@ -189,3 +189,8 @@ a.tile:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
 .demo-hint { position: absolute; left: var(--s); bottom: var(--s); z-index: 3; pointer-events: none; }
 .demo-message { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; white-space: normal; height: auto; line-height: 1.4; padding: var(--s); max-width: 80%; text-align: center; }
 .demo-hint--right { left: auto; right: var(--s); }
+
+/* row of small buttons inside a demo (path switcher, toggles) */
+.demo-bar { position: absolute; right: var(--s); bottom: var(--s); z-index: 3; display: flex; gap: var(--gap); flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - var(--s) * 2); }
+.demo-bar .label { border: 0; font: inherit; text-transform: uppercase; cursor: pointer; background: var(--grey); }
+.demo-bar .label.is-active { background: #000; }

@@ -84,5 +84,13 @@ export const xylophone: Project = {
 };
 projects.push(xylophone);
 
+export const curveGallery: Project = {
+  slug: 'curve-gallery', title: 'Curve Gallery', category: 'WebGL', year: '2026', spec: 'Camera Path', role: 'Creative developer', stack: 'Three.js, GSAP, WebGL',
+  description:
+    "A study of the scroll-driven 3D gallery by Codrops, built around a camera path. Five hundred pictures are scattered along a closed curve, one number moves the camera along it, and whichever picture is closest grows into focus. Scroll or drag to travel, switch between five paths, or let it drive itself.",
+  media: [{ hue: 0 }, { hue: 1 }, { hue: 2 }], ready: true, demo: 'curve-gallery', poster: '/media/curve-gallery.svg', og: '/og/curve-gallery.png',
+};
+projects.push(curveGallery);
+
 export const bySlug = (slug: string) => projects.find((p) => p.slug === slug)!;
 export const indexOf = (slug: string) => projects.findIndex((p) => p.slug === slug) + 1;

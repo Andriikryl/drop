@@ -329,6 +329,38 @@ await png(
   'public/og/xylophone.png',
 );
 
+// Curve Gallery: small framed pictures scattered along a wave on white, the one under the camera grown large.
+function curveArt(W, H, { scale = 1, dy = 0 } = {}) {
+  const cols = ['#6a3df0', '#ff7a59', '#2e9fd8', '#f2b632', '#e85d75', '#2b2f36', '#5fc19a'];
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  let items = '';
+  const N = 90;
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1);
+    const x = W * (0.02 + 0.96 * t);
+    const wave = Math.sin(t * Math.PI * 2 * 1.5) * H * 0.16 * scale;
+    const y = H / 2 + dy + wave + (rnd() - 0.5) * H * 0.22 * scale;
+    const d = Math.abs(t - 0.5);
+    const focus = Math.max(0, 1 - d / 0.14) ** 3;
+    const size = (H * 0.035 + rnd() * H * 0.035) * scale * (1 + focus * 7);
+    const c = cols[Math.floor(rnd() * cols.length)];
+    items += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="${-size / 2}" y="${-size / 2}" width="${size}" height="${size}" fill="${c}"/><rect x="${-size / 2 + size * 0.07}" y="${-size / 2 + size * 0.07}" width="${size * 0.86}" height="${size * 0.86}" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="${Math.max(1, size * 0.02)}"/><circle cx="${size * 0.1}" cy="${-size * 0.08}" r="${size * 0.22}" fill="#fff" fill-opacity="0.8"/></g>`;
+  }
+  return `<rect width="${W}" height="${H}" fill="#ffffff"/>${items}`;
+}
+
+const curveSvg = (W, H, opts, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
+${curveArt(W, H, opts)}
+${extra}
+</svg>`;
+
+await writeFile('public/media/curve-gallery.svg', curveSvg(1440, 900));
+await png(
+  curveSvg(1200, 630, { scale: 1, dy: 0 }, pills([[{ text: 'CURVE GALLERY' }, { text: 'WEBGL', round: true }, { text: '2026' }], [{ text: 'ANDRII KRYLIUK', grey: true }]], 56, 56)),
+  'public/og/curve-gallery.png',
+);
+
 // icons
 const iconSvg = await sharp('public/favicon.svg').resize(180, 180).png().toBuffer();
 await writeFile('public/apple-touch-icon.png', iconSvg);
