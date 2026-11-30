@@ -60,5 +60,13 @@ export const glassGrid: Project = {
 };
 projects.push(glassGrid);
 
+export const unwoven: Project = {
+  slug: 'unwoven', title: 'Unwoven', category: 'WebGL', year: '2026', spec: 'Shaders', role: 'Creative developer', stack: 'Three.js, GLSL',
+  description:
+    "A study of Unwoven by Clément Grellier, as described on Codrops. An endless strip of image cards, each made of 26 ribbons with their own vertices. In the middle of the screen they sit flush and read as a photograph; near the edges every ribbon slides out at its own speed, splays apart, flutters and bleaches into the page. Drag or scroll sideways.",
+  media: [{ hue: 0 }, { hue: 2 }, { hue: 1 }], ready: true, demo: 'unwoven', poster: '/media/unwoven.svg', og: '/og/unwoven.png',
+};
+projects.push(unwoven);
+
 export const bySlug = (slug: string) => projects.find((p) => p.slug === slug)!;
 export const indexOf = (slug: string) => projects.findIndex((p) => p.slug === slug) + 1;

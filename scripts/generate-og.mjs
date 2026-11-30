@@ -162,6 +162,72 @@ await png(
   'public/og/glass-grid.png',
 );
 
+// Unwoven: a card that is flush in the middle and comes apart into ribbons at both sides.
+// Each ribbon is a slice of the card's own picture, pushed outward and stretched, like in the shader.
+function unwovenArt(W, H, { scale = 0.7, dy = 0 } = {}) {
+  const THREADS = 26;
+  const ch = H * scale;
+  const cw = ch * 0.8;
+  const x0 = W / 2 - cw / 2;
+  const y0 = H / 2 - ch / 2 + dy;
+  const th = ch / THREADS;
+  const flush = 0.2; // outer share of the card that comes apart on each side
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+  const hills = [
+    ['#5a2748', 0.58, 28], ['#3b1c32', 0.68, 34], ['#2a1030', 0.78, 40], ['#160a22', 0.88, 46],
+  ].map(([color, base, amp], k) => {
+    let d = `M${x0} ${y0 + ch}`;
+    for (let x = 0; x <= cw; x += 8) d += ` L${x0 + x} ${y0 + ch * base + Math.sin(x * 0.014 * (1 + k * 0.4) + k * 2) * amp * (ch / 460)}`;
+    return `<path d="${d} L${x0 + cw} ${y0 + ch} Z" fill="${color}"/>`;
+  }).join('');
+
+  const scene = `<g id="scene">
+    <rect x="${x0}" y="${y0}" width="${cw}" height="${ch}" fill="url(#sky)"/>
+    <circle cx="${x0 + cw * 0.45}" cy="${y0 + ch * 0.4}" r="${cw * 0.1}" fill="#ffe2b8"/>
+    ${hills}
+  </g>`;
+
+  let clips = '';
+  let ribbons = '';
+  for (let t = 0; t < THREADS; t++) {
+    const yt = y0 + t * th;
+    const centre = (t + 0.5) / THREADS - 0.5;
+    for (const side of [-1, 1]) {
+      const sliceW = cw * flush;
+      const xs = side === 1 ? x0 + cw - sliceW : x0;           // the outer slice of this ribbon
+      const id = `c${t}_${side}`;
+      clips += `<clipPath id="${id}"><rect x="${xs}" y="${yt + th * 0.12}" width="${sliceW}" height="${th * 0.76}"/></clipPath>`;
+      // The ribbon grows out of the edge of the flush middle: its slice is stretched outward from that edge.
+      // Longer ribbons splay further and fade more, like the nearer-the-edge threads in the shader.
+      const stretch = 1.5 + rnd() * 5;
+      const splay = centre * ch * 0.22 * (stretch / 8);
+      const anchor = side === 1 ? xs : xs + sliceW;               // inner end of the slice
+      const fade = 1 - Math.min(1, (stretch - 1) / 8) * 0.78;
+      ribbons += `<g transform="translate(0 ${splay.toFixed(1)}) translate(${anchor} 0) scale(${stretch.toFixed(2)} 1) translate(${-anchor} 0)" opacity="${fade.toFixed(2)}"><g clip-path="url(#${id})"><use href="#scene"/></g></g>`;
+    }
+  }
+  // the flush middle of the card
+  const mid = `<clipPath id="mid"><rect x="${x0 + cw * flush}" y="${y0}" width="${cw * (1 - 2 * flush)}" height="${ch}"/></clipPath><g clip-path="url(#mid)"><use href="#scene"/></g>`;
+
+  // the scene lives in <defs>: it is drawn only through <use>, once per ribbon slice and once for the flush middle
+  return `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2b1055"/><stop offset="0.55" stop-color="#ff7e5f"/><stop offset="1" stop-color="#feb47b"/></linearGradient>${clips}${scene}</defs>
+  <rect width="${W}" height="${H}" fill="#ffffff"/>${ribbons}${mid}`;
+}
+
+const unwovenSvg = (W, H, opts, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
+${unwovenArt(W, H, opts)}
+${extra}
+</svg>`;
+
+await writeFile('public/media/unwoven.svg', unwovenSvg(1440, 900, { scale: 0.7 }));
+await png(
+  unwovenSvg(1200, 630, { scale: 0.6, dy: 44 }, pills([[{ text: 'UNWOVEN' }, { text: 'WEBGL', round: true }, { text: '2026' }], [{ text: 'ANDRII KRYLIUK', grey: true }]], 56, 56)),
+  'public/og/unwoven.png',
+);
+
 // icons
 const iconSvg = await sharp('public/favicon.svg').resize(180, 180).png().toBuffer();
 await writeFile('public/apple-touch-icon.png', iconSvg);
