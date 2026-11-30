@@ -68,5 +68,13 @@ export const unwoven: Project = {
 };
 projects.push(unwoven);
 
+export const lightTubes: Project = {
+  slug: 'light-tubes', title: 'Lit Tubes', category: 'WebGPU', year: '2026', spec: 'TSL Tubes', role: 'Creative developer', stack: 'Three.js, WebGPU, TSL',
+  description:
+    "A study of the lit GPU tubes by Mathis Biabiany, as described on Codrops. The tube is never rebuilt: what is uploaded is a grid of parameters, and the curve, the cross-section frame and the normals are computed in a TSL shader on top of a normal PBR material. Drag to orbit, move the cursor to brush the strands, click for a shockwave.",
+  media: [{ hue: 1 }, { hue: 0 }, { hue: 2 }], ready: true, demo: 'light-tubes', poster: '/media/light-tubes.svg', og: '/og/light-tubes.png',
+};
+projects.push(lightTubes);
+
 export const bySlug = (slug: string) => projects.find((p) => p.slug === slug)!;
 export const indexOf = (slug: string) => projects.findIndex((p) => p.slug === slug) + 1;

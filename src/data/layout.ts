@@ -19,7 +19,7 @@ const g = (slug: string, media: number, cols: number, rows: number): Tile => ({ 
 
 export const columns: Block[][] = [
   [
-    [[g('isaac', 0, 2, 3)], [g('isaac', 1, 2, 2), g('signal', 1, 2, 1)]],
+    [[g('light-tubes', 0, 2, 3)], [g('isaac', 1, 2, 2), g('signal', 1, 2, 1)]],
     [[g('glass-grid', 0, 4, 2)]],
     [[g('mono', 0, 2, 2)], [g('radio-alice', 1, 2, 2)]],
     [[g('field-notes', 0, 1, 2)], [g('unwoven', 0, 3, 2)]],

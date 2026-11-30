@@ -228,6 +228,62 @@ await png(
   'public/og/unwoven.png',
 );
 
+// Lit Tubes: a twisting spindle of thin glowing strands on a dark ground, the same shape as the demo.
+function lightArt(W, H, { scale = 0.84, dy = 0 } = {}) {
+  const cx = W / 2;
+  const cy = H / 2 + dy;
+  const height = H * scale;
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const accents = ['#59d9ff', '#ff59cc', '#ffc773'];
+
+  let pale = '';
+  let glow = '';
+  for (let k = 0; k < 120; k++) {
+    const [s1, s2, s3, s4] = [rnd(), rnd(), rnd(), rnd()];
+    const accent = rnd() < 0.16;
+    let d = '';
+    let depth = 0;
+    for (let i = 0; i <= 60; i++) {
+      const t = i / 60;
+      const spindle = Math.pow(Math.sin(Math.PI * t), 1.3);
+      const R = height * 0.26 * spindle * (0.25 + s2 * 0.9);
+      const ang = s1 * Math.PI * 2 + t * (3 + s3 * 4);
+      const w = t * 7 + s4 * 20;
+      const x = cx + R * Math.cos(ang) + Math.sin(w) * 0.02 * height * spindle;
+      const y = cy + (t - 0.5) * height + Math.cos(w * 0.7) * 0.012 * height;
+      depth += Math.sin(ang) * spindle;
+      d += `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)} `;
+    }
+    const front = 0.5 + 0.5 * Math.tanh(depth / 8);        // strands facing us are brighter
+    if (accent) {
+      const c = accents[Math.floor(rnd() * accents.length)];
+      glow += `<path d="${d}" stroke="${c}" stroke-width="2.2" opacity="0.95"/>`;
+    } else {
+      pale += `<path d="${d}" stroke="#cdd8ff" stroke-width="1.4" opacity="${(0.22 + front * 0.55).toFixed(2)}"/>`;
+    }
+  }
+  return `<defs><radialGradient id="haze" cx="0.5" cy="0.5" r="0.55"><stop offset="0" stop-color="#2a2f6b" stop-opacity="0.55"/><stop offset="1" stop-color="#05060a" stop-opacity="0"/></radialGradient>
+  <filter id="bloom" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${H * 0.006}"/></filter></defs>
+  <rect width="${W}" height="${H}" fill="#05060a"/><rect width="${W}" height="${H}" fill="url(#haze)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g>${pale}</g>
+    <g filter="url(#bloom)" opacity="0.9">${glow}</g>
+    <g>${glow.replace(/stroke-width="2.2"/g, 'stroke-width="1.1"')}</g>
+  </g>`;
+}
+
+const lightSvg = (W, H, opts, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
+${lightArt(W, H, opts)}
+${extra}
+</svg>`;
+
+await writeFile('public/media/light-tubes.svg', lightSvg(1440, 900));
+await png(
+  lightSvg(1200, 630, { scale: 0.86, dy: 14 }, pills([[{ text: 'LIT TUBES' }, { text: 'WEBGPU', round: true }, { text: '2026' }], [{ text: 'ANDRII KRYLIUK', grey: true }]], 56, 56)),
+  'public/og/light-tubes.png',
+);
+
 // icons
 const iconSvg = await sharp('public/favicon.svg').resize(180, 180).png().toBuffer();
 await writeFile('public/apple-touch-icon.png', iconSvg);
