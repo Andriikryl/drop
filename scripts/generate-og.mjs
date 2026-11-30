@@ -361,6 +361,40 @@ await png(
   'public/og/curve-gallery.png',
 );
 
+// Depth Gallery: a few cards stacked in depth over a soft two-blob mood background, nearest one largest.
+function depthArt(W, H, { scale = 1, dy = 0 } = {}) {
+  const cards = [
+    { dx: 0.14, dy: -0.1, w: 0.1, c: ['#9db7a2', '#5d816a'], s: 0.55 },
+    { dx: -0.12, dy: 0.08, w: 0.14, c: ['#f4a98c', '#e0675a'], s: 0.7 },
+    { dx: 0.03, dy: -0.02, w: 0.2, c: ['#ffd56d', '#e89a4a'], s: 1 },
+  ];
+  let items = '';
+  cards.forEach((k, i) => {
+    const w = H * k.w * 2.2 * scale;
+    const h = w * 1.28;
+    const x = W / 2 + k.dx * H * 1.6 * scale - w / 2;
+    const y = H / 2 + dy + k.dy * H * scale - h / 2;
+    items += `<g opacity="${(0.55 + 0.45 * k.s).toFixed(2)}"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="url(#dg${i})"/><circle cx="${(x + w * 0.62).toFixed(1)}" cy="${(y + h * 0.32).toFixed(1)}" r="${(w * 0.16).toFixed(1)}" fill="#fff" fill-opacity="0.75"/><path d="M${x.toFixed(1)} ${(y + h).toFixed(1)} L${(x + w * 0.45).toFixed(1)} ${(y + h * 0.62).toFixed(1)} L${(x + w).toFixed(1)} ${(y + h).toFixed(1)}Z" fill="#000" fill-opacity="0.18"/></g>`;
+  });
+  return `<defs>
+    <radialGradient id="dgb1" cx="0.25" cy="0.3" r="0.7"><stop offset="0" stop-color="#ffd56d"/><stop offset="1" stop-color="#ffd56d" stop-opacity="0"/></radialGradient>
+    <radialGradient id="dgb2" cx="0.78" cy="0.78" r="0.7"><stop offset="0" stop-color="#8fc9d6"/><stop offset="1" stop-color="#8fc9d6" stop-opacity="0"/></radialGradient>
+    ${cards.map((k, i) => `<linearGradient id="dg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${k.c[0]}"/><stop offset="1" stop-color="${k.c[1]}"/></linearGradient>`).join('')}
+  </defs>
+  <rect width="${W}" height="${H}" fill="#fbe8cd"/><rect width="${W}" height="${H}" fill="url(#dgb1)"/><rect width="${W}" height="${H}" fill="url(#dgb2)"/>${items}`;
+}
+
+const depthSvg = (W, H, opts, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
+${depthArt(W, H, opts)}
+${extra}
+</svg>`;
+
+await writeFile('public/media/depth-gallery.svg', depthSvg(1440, 900));
+await png(
+  depthSvg(1200, 630, { scale: 1, dy: 0 }, pills([[{ text: 'DEPTH GALLERY' }, { text: 'WEBGL', round: true }, { text: '2026' }], [{ text: 'ANDRII KRYLIUK', grey: true }]], 56, 56)),
+  'public/og/depth-gallery.png',
+);
+
 // icons
 const iconSvg = await sharp('public/favicon.svg').resize(180, 180).png().toBuffer();
 await writeFile('public/apple-touch-icon.png', iconSvg);

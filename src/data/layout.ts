@@ -32,7 +32,7 @@ export const columns: Block[][] = [
   ],
   [
     [[g('signal', 2, 1, 2)], [g('mono', 2, 3, 2)]],
-    [[g('radio-alice', 2, 2, 3)], [g('field-notes', 2, 2, 2), g('isaac', 2, 2, 1)]],
+    [[g('depth-gallery', 0, 2, 3)], [g('field-notes', 2, 2, 2), g('isaac', 2, 2, 1)]],
     [[g('cloth-posters', 0, 4, 2)]],
     [[g('field-notes', 1, 2, 2)], [g('signal', 1, 2, 2)]],
   ],

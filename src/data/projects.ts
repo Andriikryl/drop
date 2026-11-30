@@ -92,5 +92,13 @@ export const curveGallery: Project = {
 };
 projects.push(curveGallery);
 
+export const depthGallery: Project = {
+  slug: 'depth-gallery', title: 'Depth Gallery', category: 'WebGL', year: '2026', spec: 'Mood Depth', role: 'Creative developer', stack: 'Three.js, GLSL, GSAP',
+  description:
+    "A study of the scroll-reactive depth gallery by Houmahani Kane, as described on Codrops. Photos are stacked along the Z axis and the camera walks through them. Each photo gives its own palette, the background blends from one to the next as you pass, and scroll speed becomes a signal that lifts the light and makes the planes breathe. Scroll or drag to move through.",
+  media: [{ hue: 2 }, { hue: 0 }, { hue: 1 }], ready: true, demo: 'depth-gallery', poster: '/media/depth-gallery.svg', og: '/og/depth-gallery.png',
+};
+projects.push(depthGallery);
+
 export const bySlug = (slug: string) => projects.find((p) => p.slug === slug)!;
 export const indexOf = (slug: string) => projects.findIndex((p) => p.slug === slug) + 1;
