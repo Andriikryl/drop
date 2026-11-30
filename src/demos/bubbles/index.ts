@@ -5,8 +5,16 @@ import { FRAG, MAX_POPS, MAX_SHAPES, VERT } from './shader';
 
 const REF_W = 1440;
 const REF_H = 900;
-const BG: [number, number, number] = [0.957, 0.937, 0.902];
-const INK: [number, number, number] = [0.1, 0.09, 0.08];
+type Rgb = [number, number, number];
+type ThemeName = 'light' | 'dark';
+interface Colors { bg: Rgb; ink: Rgb; film: number }
+const THEMES: Record<ThemeName, Colors> = {
+  light: { bg: [0.957, 0.937, 0.902], ink: [0.1, 0.09, 0.08], film: 0.3 },
+  dark: { bg: [0.055, 0.055, 0.062], ink: [0.93, 0.91, 0.87], film: 0.26 },
+};
+const THEME_MS = 500;
+const THEME_KEY = 'bubbles-theme';
+const PUSH_PX = 16; // how far the cursor can nudge a bubble
 const STROKE = 1;
 const BLEND = 8; // px: width of the smooth-minimum blending region
 const REVEAL_MS = 900;
@@ -42,6 +50,8 @@ interface Shape {
   py: number;
   phx: number;
   phy: number;
+  pushX: number; // smoothed nudge away from the cursor (px)
+  pushY: number;
   born: number; // ms, reveal start
   kick: Kick | null;
 }
@@ -102,7 +112,6 @@ const mount: DemoMount = (container) => {
 
   container.style.touchAction = 'none';
   container.style.overflow = 'hidden';
-  container.style.background = `rgb(${BG.map((c) => Math.round(c * 255)).join(',')})`;
 
   const glCanvas = document.createElement('canvas');
   const fxCanvas = document.createElement('canvas');
@@ -126,7 +135,7 @@ const mount: DemoMount = (container) => {
       gl.linkProgram(program);
       if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? 'link error');
       gl.useProgram(program);
-      for (const name of ['uSize', 'uScale', 'uCount', 'uShape', 'uPopCount', 'uPopShape', 'uPopState', 'uStroke', 'uBlend', 'uBg', 'uInk']) {
+      for (const name of ['uSize', 'uScale', 'uCount', 'uShape', 'uPopCount', 'uPopShape', 'uPopState', 'uStroke', 'uBlend', 'uBg', 'uInk', 'uTime', 'uFilm']) {
         u[name] = gl.getUniformLocation(program, name);
       }
     } catch (err) {
@@ -170,8 +179,57 @@ const mount: DemoMount = (container) => {
   let revealEnd = 0;
   let needsFrame = true;
 
+  /* --- theme (light / dark) with a short colour transition --- */
+  let theme: ThemeName = 'light';
+  try {
+    if (localStorage.getItem(THEME_KEY) === 'dark') theme = 'dark';
+  } catch {
+    /* storage blocked: stay light */
+  }
+  let fromColors: Colors = THEMES[theme];
+  let themeStart = -1e9;
+
+  const mixRgb = (a: Rgb, b: Rgb, k: number): Rgb => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c: Rgb) => `rgb(${c.map((v) => Math.round(v * 255)).join(',')})`;
+
+  function colorsAt(t: number): Colors & { animating: boolean } {
+    const k = reduced ? 1 : smooth(clamp((t - themeStart) / THEME_MS));
+    const to = THEMES[theme];
+    return {
+      bg: mixRgb(fromColors.bg, to.bg, k),
+      ink: mixRgb(fromColors.ink, to.ink, k),
+      film: fromColors.film + (to.film - fromColors.film) * k,
+      animating: k < 1,
+    };
+  }
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'label demo-toggle';
+  toggle.setAttribute('aria-label', 'Toggle light and dark theme');
+  const toggleText = () => `Theme: ${theme}`;
+  toggle.textContent = toggleText();
+  const onToggle = () => {
+    const now = performance.now();
+    const { bg, ink, film } = colorsAt(now);
+    fromColors = { bg, ink, film }; // start from whatever is on screen, even mid-transition
+    theme = theme === 'light' ? 'dark' : 'light';
+    themeStart = now;
+    toggle.textContent = toggleText();
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      /* storage blocked: choice just is not remembered */
+    }
+    needsFrame = true;
+  };
+  toggle.addEventListener('click', onToggle);
+  container.append(toggle);
+  container.style.background = css(THEMES[theme].bg);
+  let lastBgCss = container.style.background;
+
   const makeShape = (wx: number, wy: number, wr: number, born: number, rand: () => number): Shape => ({
-    wx, wy, wr, born, kick: null,
+    wx, wy, wr, born, kick: null, pushX: 0, pushY: 0,
     ax: 4 + rand() * 4,
     ay: 4 + rand() * 4,
     px: 20 + rand() * 12,
@@ -194,6 +252,8 @@ const mount: DemoMount = (container) => {
     const mobile = portrait ? 0.6 : 1;
     let x = base.x + Math.sin((t / 1000 / s.px) * Math.PI * 2 + s.phx) * s.ax * ramp * mobile;
     let y = base.y + Math.sin((t / 1000 / s.py) * Math.PI * 2 + s.phy) * s.ay * ramp * mobile;
+    x += s.pushX;
+    y += s.pushY;
     let r = s.wr * scale * grow;
     if (s.kick) {
       const e = t - s.kick.start;
@@ -289,7 +349,16 @@ const mount: DemoMount = (container) => {
     glCanvas.setPointerCapture(e.pointerId);
   };
 
+  /** Mouse/pen position for the repel effect (touch has no hover, so it is ignored). */
+  const hover = { x: 0, y: 0, on: false };
+
   const onMove = (e: PointerEvent) => {
+    if (e.pointerType !== 'touch') {
+      const hp = pointer(e);
+      hover.x = hp.x;
+      hover.y = hp.y;
+      hover.on = true;
+    }
     if (!down || e.pointerId !== down.id) return;
     const p = pointer(e);
     const dist = Math.hypot(p.x - down.x, p.y - down.y);
@@ -339,13 +408,45 @@ const mount: DemoMount = (container) => {
   glCanvas.addEventListener('pointermove', onMove);
   glCanvas.addEventListener('pointerup', onUp);
   glCanvas.addEventListener('pointercancel', onUp);
+  const onLeave = () => {
+    hover.on = false;
+  };
+  glCanvas.addEventListener('pointerleave', onLeave);
+
+  /**
+   * Bubbles lean away from the cursor when it nears their outline. For each bubble we find where the
+   * cursor is relative to the rim: outside -> push the bubble away, inside -> push it toward the cursor,
+   * so the rim itself always moves away. The target is smoothed so it feels soft instead of snapping.
+   */
+  function updatePush(dtSec: number) {
+    const k = 1 - Math.exp(-dtSec * 7);
+    for (const s of shapes) {
+      let tx = 0;
+      let ty = 0;
+      if (hover.on && !reduced) {
+        const base = toScreen(s.wx, s.wy);
+        const r = s.wr * scale;
+        const dx = hover.x - base.x;
+        const dy = hover.y - base.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const edge = d - r; // >0 cursor outside the rim, <0 inside
+        const falloff = Math.exp(-Math.abs(edge) / (70 + r * 0.1));
+        const side = clamp(edge / 24, -1, 1); // flips smoothly when the cursor crosses the rim
+        const push = PUSH_PX * falloff * side;
+        tx = -(dx / d) * push;
+        ty = -(dy / d) * push;
+      }
+      s.pushX += (tx - s.pushX) * k;
+      s.pushY += (ty - s.pushY) * k;
+    }
+  }
 
   /* --- frame --- */
   const shapeData = new Float32Array(MAX_SHAPES * 4);
   const popShapeData = new Float32Array(MAX_POPS * 4);
   const popStateData = new Float32Array(MAX_POPS * 3);
 
-  function drawGL(t: number, list: { x: number; y: number; r: number }[], livePops: Pop[]) {
+  function drawGL(t: number, list: { x: number; y: number; r: number }[], livePops: Pop[], col: Colors) {
     if (!gl || !program) return;
     list.forEach((s, i) => shapeData.set([s.x, s.y, s.r, s.r], i * 4));
     livePops.forEach((p, i) => {
@@ -363,19 +464,21 @@ const mount: DemoMount = (container) => {
     gl.uniform3fv(u.uPopState, popStateData);
     gl.uniform1f(u.uStroke, STROKE);
     gl.uniform1f(u.uBlend, BLEND * clamp(pulse, 0.4, 1.6));
-    gl.uniform3f(u.uBg, ...BG);
-    gl.uniform3f(u.uInk, ...INK);
+    gl.uniform3f(u.uBg, ...col.bg);
+    gl.uniform3f(u.uInk, ...col.ink);
+    gl.uniform1f(u.uTime, reduced ? 0 : (t - start) / 1000);
+    gl.uniform1f(u.uFilm, col.film);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  function drawFx(t: number, list: { x: number; y: number; r: number }[]) {
+  function drawFx(t: number, list: { x: number; y: number; r: number }[], col: Colors) {
     fx.setTransform(dpr, 0, 0, dpr, 0, 0);
     fx.clearRect(0, 0, w, h);
-    const ink = `rgb(${INK.map((c) => Math.round(c * 255)).join(',')})`;
+    const ink = css(col.ink);
 
     if (!program) {
       // fallback: plain outlines
-      fx.fillStyle = `rgb(${BG.map((c) => Math.round(c * 255)).join(',')})`;
+      fx.fillStyle = css(col.bg);
       fx.fillRect(0, 0, w, h);
       fx.strokeStyle = ink;
       fx.lineWidth = STROKE;
@@ -416,15 +519,26 @@ const mount: DemoMount = (container) => {
 
     const revealing = t < revealEnd + REVEAL_MS;
     const springing = shapes.some((s) => s.kick) || t - blendPulseStart < SPRING_MS;
-    const active = needsFrame || revealing || springing || pops.length > 0 || particles.length > 0 || !!drawing;
+    const col = colorsAt(t);
+    const pushing = hover.on || shapes.some((s) => Math.abs(s.pushX) > 0.05 || Math.abs(s.pushY) > 0.05);
+    const active =
+      needsFrame || revealing || springing || pushing || col.animating || pops.length > 0 || particles.length > 0 || !!drawing;
     if (!active && (reduced || t - lastDraw < AMBIENT_FRAME_MS)) return; // ambient drift is throttled to ~30fps
+    const dt = clamp((t - lastDraw) / 1000, 0, 0.05);
     lastDraw = t;
     needsFrame = false;
 
+    updatePush(dt);
+    const bgCss = css(col.bg);
+    if (bgCss !== lastBgCss) {
+      container.style.background = bgCss;
+      lastBgCss = bgCss;
+    }
+
     const list = shapes.map((s) => visible(s, t));
     if (drawing) list.push(drawing);
-    drawGL(t, list, pops);
-    drawFx(t, list);
+    drawGL(t, list, pops, col);
+    drawFx(t, list, col);
   };
 
   const ro = new ResizeObserver(resize);
@@ -439,6 +553,9 @@ const mount: DemoMount = (container) => {
     glCanvas.removeEventListener('pointermove', onMove);
     glCanvas.removeEventListener('pointerup', onUp);
     glCanvas.removeEventListener('pointercancel', onUp);
+    glCanvas.removeEventListener('pointerleave', onLeave);
+    toggle.removeEventListener('click', onToggle);
+    toggle.remove();
     gl?.getExtension('WEBGL_lose_context')?.loseContext();
     glCanvas.remove();
     fxCanvas.remove();

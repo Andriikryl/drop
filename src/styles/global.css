@@ -177,3 +177,10 @@ a.tile:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
 @media (hover: hover) {
   a.tile:hover .tile__media img { transform: scale(calc(var(--zoom, 1) * 1.05)); }
 }
+
+/* theme switch inside the Bubbles demo */
+.demo-toggle {
+  position: absolute; right: var(--s); bottom: var(--s); z-index: 3;
+  border: 0; font: inherit; text-transform: uppercase; cursor: pointer;
+}
+.demo-toggle:focus-visible { outline: 2px solid #888; outline-offset: 2px; }

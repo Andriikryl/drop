@@ -26,6 +26,8 @@ uniform float uStroke;
 uniform float uBlend;
 uniform vec3 uBg;
 uniform vec3 uInk;
+uniform float uTime;   // seconds, drives the slow colour drift of the film
+uniform float uFilm;   // soap-film strength 0..1
 
 out vec4 outColor;
 
@@ -43,12 +45,21 @@ void main() {
   vec2 p = gl_FragCoord.xy / uScale - uSize * 0.5;
   float halfStroke = uStroke * 0.5;
   float dist = 1e5;
+  float filmBand = 0.0;   // how strongly this pixel is lit by the nearest rim
+  float filmDepth = 0.0;  // distance inside that rim, drives the hue
 
   for (int i = 0; i < MAX_SHAPES; i++) {
     if (i >= uCount) break;
     vec4 s = uShape[i];
-    float ring = abs(sdEllipse(p - s.xy, s.zw)) - halfStroke;
+    float rim = sdEllipse(p - s.xy, s.zw);        // signed: negative inside the bubble
+    float ring = abs(rim) - halfStroke;
     dist = smoothMinimum(dist, ring, uBlend);
+
+    float inner = -rim;                           // depth inside the bubble
+    if (inner > 0.0 && inner < 160.0) {
+      float b = smoothstep(0.0, 3.0, inner) * exp(-inner / 30.0);
+      if (b > filmBand) { filmBand = b; filmDepth = inner; }
+    }
   }
 
   // Bursting copies: same ring, with an uneven bite cut out of it.
@@ -78,5 +89,9 @@ void main() {
 
   float antialias = max(fwidth(dist), 0.72);
   float ink = 1.0 - smoothstep(-antialias, antialias, dist);
-  outColor = vec4(mix(uBg, uInk, ink), 1.0);
+
+  // Thin-film look: a cosine palette whose phase follows the depth inside the rim, drifting slowly.
+  vec3 film = 0.55 + 0.45 * cos(6.28318 * (filmDepth * 0.012 + uTime * 0.035 + vec3(0.0, 0.33, 0.67)));
+  vec3 base = mix(uBg, film, filmBand * uFilm);
+  outColor = vec4(mix(base, uInk, ink), 1.0);
 }`;
