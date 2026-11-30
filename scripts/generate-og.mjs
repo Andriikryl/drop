@@ -395,6 +395,43 @@ await png(
   'public/og/depth-gallery.png',
 );
 
+// Music Goo: a glassy blob around an orange core on warm grey, with a few lobes pushed out as if by a kick.
+function gooArt(W, H, { scale = 1, dy = 0 } = {}) {
+  const cx = W / 2;
+  const cy = H / 2 + dy;
+  const R = H * 0.34 * scale;
+  const blob = (r, k) => {
+    const pts = [];
+    const N = 72;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const wob = 1 + 0.07 * Math.sin(a * 3 + k) + 0.05 * Math.sin(a * 5 - k * 2) + 0.16 * Math.max(0, Math.cos(a - 2.4 + k)) ** 3 + 0.12 * Math.max(0, Math.cos(a + 0.6)) ** 4;
+      pts.push([cx + Math.cos(a) * r * wob, cy + Math.sin(a) * r * wob]);
+    }
+    return 'M' + pts.map((q) => q.map((v) => v.toFixed(1)).join(' ')).join(' L') + 'Z';
+  };
+  return `<defs>
+    <radialGradient id="gcore" cx="0.38" cy="0.32" r="0.8"><stop offset="0" stop-color="#ffb08a"/><stop offset="0.55" stop-color="#ff6a2c"/><stop offset="1" stop-color="#e2410f"/></radialGradient>
+    <radialGradient id="gshell" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#ffffff" stop-opacity="0.75"/><stop offset="0.6" stop-color="#ffffff" stop-opacity="0.18"/><stop offset="1" stop-color="#fff" stop-opacity="0.45"/></radialGradient>
+  </defs>
+  <rect width="${W}" height="${H}" fill="#e9e4dc"/>
+  <path d="${blob(R, 0.3)}" fill="url(#gshell)" stroke="#fff" stroke-opacity="0.8" stroke-width="3"/>
+  <path d="${blob(R * 0.56, 1.1)}" fill="url(#gcore)"/>
+  <ellipse cx="${(cx - R * 0.16).toFixed(1)}" cy="${(cy - R * 0.2).toFixed(1)}" rx="${(R * 0.09).toFixed(1)}" ry="${(R * 0.05).toFixed(1)}" fill="#fff" fill-opacity="0.85" transform="rotate(-30 ${cx} ${cy})"/>
+  <ellipse cx="${(cx - R * 0.5).toFixed(1)}" cy="${(cy - R * 0.5).toFixed(1)}" rx="${(R * 0.12).toFixed(1)}" ry="${(R * 0.04).toFixed(1)}" fill="#fff" fill-opacity="0.9" transform="rotate(-40 ${cx} ${cy})"/>`;
+}
+
+const gooSvg = (W, H, opts, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
+${gooArt(W, H, opts)}
+${extra}
+</svg>`;
+
+await writeFile('public/media/goo.svg', gooSvg(1440, 900));
+await png(
+  gooSvg(1200, 630, { scale: 1.05, dy: 10 }, pills([[{ text: 'MUSIC GOO' }, { text: 'WEBGL', round: true }, { text: '2026' }], [{ text: 'ANDRII KRYLIUK', grey: true }]], 56, 56)),
+  'public/og/goo.png',
+);
+
 // icons
 const iconSvg = await sharp('public/favicon.svg').resize(180, 180).png().toBuffer();
 await writeFile('public/apple-touch-icon.png', iconSvg);

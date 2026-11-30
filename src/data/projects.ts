@@ -100,5 +100,13 @@ export const depthGallery: Project = {
 };
 projects.push(depthGallery);
 
+export const goo: Project = {
+  slug: 'goo', title: 'Music Goo', category: 'WebGL', year: '2026', spec: 'Audio Reactive', role: 'Creative developer', stack: 'Three.js, Web Audio, GLSL',
+  description:
+    "A study of the music-reactive goo from Run Rob Run by Robert Aperios, as described on Codrops. A clear refractive shell wraps an orange core, and every vertex is rewritten each frame from a stored direction: an organic blob blended into a cube. A synthesised beat drives it, with kicks and claps pushing hard while hats only ripple the surface, and slow releases give it weight. Press Music, then morph the shape.",
+  media: [{ hue: 1 }, { hue: 0 }, { hue: 2 }], ready: true, demo: 'goo', poster: '/media/goo.svg', og: '/og/goo.png',
+};
+projects.push(goo);
+
 export const bySlug = (slug: string) => projects.find((p) => p.slug === slug)!;
 export const indexOf = (slug: string) => projects.findIndex((p) => p.slug === slug) + 1;
