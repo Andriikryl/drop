@@ -108,5 +108,13 @@ export const goo: Project = {
 };
 projects.push(goo);
 
+export const infiniteCanvas: Project = {
+  slug: 'infinite-canvas', title: 'Infinite Canvas', category: 'WebGL', year: '2026', spec: 'Chunked Space', role: 'Creative developer', stack: 'Three.js, WebGL',
+  description:
+    "A study of the infinite canvas by Edoardo Lunardi, as described on Codrops. The world is cut into chunks and only the 27 around the camera exist. Each chunk lays out its pictures from a hash of its own coordinates, so it can be destroyed and rebuilt without a visible seam. Drag to pan, scroll to move forward and back, and fade handles the rest. Infinity is faked, and the cost stays flat.",
+  media: [{ hue: 0 }, { hue: 2 }, { hue: 1 }], ready: true, demo: 'infinite-canvas', poster: '/media/infinite-canvas.svg', og: '/og/infinite-canvas.png',
+};
+projects.push(infiniteCanvas);
+
 export const bySlug = (slug: string) => projects.find((p) => p.slug === slug)!;
 export const indexOf = (slug: string) => projects.findIndex((p) => p.slug === slug) + 1;

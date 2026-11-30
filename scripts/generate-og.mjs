@@ -432,6 +432,40 @@ await png(
   'public/og/goo.png',
 );
 
+// Infinite Canvas: framed pictures of different sizes drifting in a dark space, the far ones fading out.
+function canvasArt(W, H, { scale = 1, dy = 0 } = {}) {
+  const tones = [['#5b7a8c', '#1f3140'], ['#c98e56', '#4a2c18'], ['#6d8a5a', '#1d2b1a'], ['#8d6f9a', '#2c1f36'], ['#d9c9a8', '#6b5a3e'], ['#4f6b7a', '#172229']];
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  let items = '';
+  const N = 22;
+  const list = [];
+  for (let i = 0; i < N; i++) list.push({ x: rnd(), y: rnd(), z: rnd(), a: [0.8, 1.25, 1, 0.75][Math.floor(rnd() * 4)], c: tones[Math.floor(rnd() * tones.length)] });
+  list.sort((p, q) => q.z - p.z); // far first
+  let defs = '';
+  list.forEach((p, i) => {
+    const h = H * (0.1 + (1 - p.z) * 0.2) * scale;
+    const w = h * p.a;
+    const x = p.x * W * 1.05 - W * 0.025;
+    const y = p.y * H * 1.05 - H * 0.025 + dy;
+    const op = (0.25 + (1 - p.z) * 0.75).toFixed(2);
+    defs += `<linearGradient id="ic${i}" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="${p.c[0]}"/><stop offset="1" stop-color="${p.c[1]}"/></linearGradient>`;
+    items += `<g opacity="${op}"><rect x="${(x - w / 2).toFixed(1)}" y="${(y - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="url(#ic${i})"/><path d="M${(x - w / 2).toFixed(1)} ${(y + h / 2).toFixed(1)} L${(x - w * 0.1).toFixed(1)} ${(y + h * 0.05).toFixed(1)} L${(x + w / 2).toFixed(1)} ${(y + h / 2).toFixed(1)}Z" fill="#000" fill-opacity="0.25"/></g>`;
+  });
+  return `<defs>${defs}</defs><rect width="${W}" height="${H}" fill="#0e0d0c"/>${items}`;
+}
+
+const canvasSvg = (W, H, opts, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
+${canvasArt(W, H, opts)}
+${extra}
+</svg>`;
+
+await writeFile('public/media/infinite-canvas.svg', canvasSvg(1440, 900));
+await png(
+  canvasSvg(1200, 630, { scale: 1, dy: 0 }, pills([[{ text: 'INFINITE CANVAS' }, { text: 'WEBGL', round: true }, { text: '2026' }], [{ text: 'ANDRII KRYLIUK', grey: true }]], 56, 56)),
+  'public/og/infinite-canvas.png',
+);
+
 // icons
 const iconSvg = await sharp('public/favicon.svg').resize(180, 180).png().toBuffer();
 await writeFile('public/apple-touch-icon.png', iconSvg);

@@ -26,7 +26,7 @@ export const columns: Block[][] = [
   ],
   [
     [[g('bubbles', 2, 4, 2)]],
-    [[g('radio-alice', 0, 2, 2)], [g('isaac', 2, 2, 1), g('signal', 1, 2, 1)]],
+    [[g('infinite-canvas', 0, 2, 2)], [g('isaac', 2, 2, 1), g('signal', 1, 2, 1)]],
     [[g('field-notes', 1, 2, 3)], [g('xylophone', 0, 2, 3)]],
     [[g('curve-gallery', 0, 4, 1)]],
   ],
