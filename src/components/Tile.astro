@@ -9,7 +9,7 @@ const Tag = p.ready ? 'a' : 'div';
 // A project with a poster shows it in every tile; each tile crops it differently so the grid does not repeat itself.
 const media = p.poster ? { hue: 0, src: p.poster, type: 'image' as const } : p.media[tile.media % p.media.length];
 const crops = [['50% 50%', 1], ['18% 30%', 1.7], ['82% 70%', 1.3], ['40% 85%', 2.1]];
-const [pos, zoom] = crops[tile.media % crops.length];
+const [pos, zoom] = p.poster?.endsWith('.jpg') ? crops[0] : crops[tile.media % crops.length]; // real screenshots are not re-cropped
 ---
 <Tag
   class="tile"
@@ -21,10 +21,12 @@ const [pos, zoom] = crops[tile.media % crops.length];
   data-year={p.year}
   data-index={indexOf(p.slug)}
   data-spec={p.spec}
+  data-demo={p.ready ? p.demo : undefined}
   style={`--c:${tile.cols};--r:${tile.rows}`}
 >
   <div class="tile__media" style={p.poster ? `--pos:${pos};--zoom:${zoom}` : undefined}>
     <MediaView media={media} />
+    {p.ready && p.demo && <div class="tile__live" aria-hidden="true"></div>}
     {!p.ready && <span class="tile__status">In progress</span>}
     {p.ready && <span class="sr-only">{p.title} — {p.category}, {p.year}</span>}
   </div>

@@ -38,6 +38,74 @@ let busy = false;
 let homeScroll = 0;
 let homeRevealed = false;
 
+/* ---------- live preview on tile hover ---------- */
+
+interface LiveTile {
+  tile: HTMLElement;
+  el: HTMLElement;
+  dispose: (() => void) | null;
+  cancelled: boolean;
+  timer: number;
+  idle: number;
+}
+let live: LiveTile | null = null;
+const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function stopLive(l: LiveTile | null) {
+  if (!l) return;
+  l.cancelled = true;
+  clearTimeout(l.timer);
+  clearTimeout(l.idle);
+  l.dispose?.();
+  l.el.replaceChildren();
+  l.el.classList.remove('is-on');
+  if (live === l) live = null;
+}
+
+async function startLive(l: LiveTile) {
+  const load = demoLoaders[`../demos/${l.tile.dataset.demo}/index.ts`];
+  if (!load) return;
+  const mod = await load();
+  if (l.cancelled) return;
+  l.dispose = mod.default(l.el) ?? (() => {});
+  // fade the scene in once it has a canvas and a few frames on it; the screenshot stays underneath until then
+  const started = performance.now();
+  const poll = () => {
+    if (l.cancelled) return;
+    if (l.el.querySelector('canvas') && performance.now() - started > 500) l.el.classList.add('is-on');
+    else if (performance.now() - started < 4000) requestAnimationFrame(poll);
+  };
+  poll();
+}
+
+if (canHover) {
+  home.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse' || busy || current) return;
+    const tile = (e.target as HTMLElement).closest<HTMLElement>('a.tile[data-demo]');
+    if (!tile) return;
+    if (live?.tile === tile) {
+      // came back before the fade finished: keep the same scene running
+      clearTimeout(live.idle);
+      live.el.classList.add('is-on');
+      return;
+    }
+    stopLive(live);
+    const el = tile.querySelector<HTMLElement>('.tile__live');
+    if (!el) return;
+    const l: LiveTile = { tile, el, dispose: null, cancelled: false, timer: 0, idle: 0 };
+    live = l;
+    l.timer = window.setTimeout(() => startLive(l), 220); // ignore a pointer that is just passing through
+  });
+  home.addEventListener('pointerout', (e) => {
+    const tile = (e.target as HTMLElement).closest<HTMLElement>('a.tile[data-demo]');
+    if (!tile || !live || live.tile !== tile) return;
+    if (tile.contains(e.relatedTarget as Node | null)) return;
+    const l = live;
+    l.el.classList.remove('is-on');
+    l.idle = window.setTimeout(() => stopLive(l), 600); // dispose after the fade-out
+  });
+}
+
 /* ---------- reveal on load ---------- */
 
 function revealHome() {
@@ -89,6 +157,7 @@ async function openProject(slug: string, opts: { push: boolean }) {
   const page = pages.get(slug);
   if (!page || busy) return;
   busy = true;
+  stopLive(live); // one WebGL scene at a time: the hero demo takes over
   lock(true);
   homeScroll = scrollY;
   if (opts.push) history.pushState({ slug }, '', `/work/${slug}`);

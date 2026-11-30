@@ -106,7 +106,7 @@ function start(container: HTMLElement): () => void {
       img.decoding = 'async';
       img.onload = () => {
         if (disposedFlag) return;
-        tex.image = img;
+        (tex as unknown as { image: HTMLImageElement }).image = img; // CanvasTexture is typed for canvases only
         tex.needsUpdate = true;
         dirty = true;
       };

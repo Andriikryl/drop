@@ -200,3 +200,8 @@ a.tile:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
 .depth-label .label { background: #000; text-transform: uppercase; }
 .depth-label__line { background: var(--grey) !important; }
 .depth-label__chip::before { content: ''; display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.5em; background: var(--chip, #fff); }
+
+/* live preview that plays inside a home tile on hover */
+.tile__live { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s ease; pointer-events: none; overflow: hidden; background: #fff; }
+.tile__live.is-on { opacity: 1; }
+.tile__live :is(.demo-bar, .demo-hint, .demo-toggle, .depth-label, .demo-message) { display: none !important; }
