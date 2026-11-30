@@ -117,6 +117,51 @@ await png(
   'public/og/cloth-posters.png',
 );
 
+// Liquid Glass Grid: a few glass cards on a dark ground. One drawing feeds the tile and the social card.
+function glassArt(W, H, rowsY = [0.2, 0.5, 0.8]) {
+  const palettes = [
+    ['#5bc0be', '#3a506b'], ['#00b4d8', '#0077b6'], ['#ff5a1f', '#9d0208'], ['#c77dff', '#5a189a'], ['#ff3cac', '#2b86c5'],
+    ['#a7c957', '#386641'], ['#b8c0ff', '#7b8cff'], ['#e9b872', '#8c3b1e'],
+  ];
+  const cols = [0.12, 0.31, 0.5, 0.69, 0.88];
+  const cw = W * 0.15;
+  const ch = cw * 1.26;
+  let defs = '';
+  let body = '';
+  rowsY.forEach((ry, r) => {
+    cols.forEach((cx, c) => {
+      const id = `g${r}${c}`;
+      const [a, b] = palettes[(c * 3 + r * 5) % palettes.length];
+      // cards shrink toward the edges, as if they curved away on a sphere
+      const far = Math.hypot((cx - 0.5) * 2, (ry - 0.5) * 1.4);
+      const s = 1 - 0.16 * far * far;
+      const w = cw * s, h = ch * s, x = W * cx - w / 2, y = H * ry - h / 2, rx = w * 0.13;
+      defs += `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+      body += `<g>
+        <rect x="${x - 2}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="none" stroke="#ff4d6d" stroke-opacity="0.5" stroke-width="3"/>
+        <rect x="${x + 2}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="none" stroke="#4da3ff" stroke-opacity="0.5" stroke-width="3"/>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="url(#${id})"/>
+        <rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" rx="${rx - 2}" fill="none" stroke="url(#rim)" stroke-width="3.5"/>
+        <rect x="${x + w * 0.22}" y="${y + h * 0.18}" width="${w * 0.56}" height="${h * 0.04}" rx="${h * 0.02}" fill="#fff" fill-opacity="0.85"/>
+      </g>`;
+    });
+  });
+  return `<defs><linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0dc"/><stop offset="1" stop-color="#9fc4ff"/></linearGradient>
+  <radialGradient id="ground" cx="0.5" cy="0.5" r="0.75"><stop offset="0" stop-color="#14182a"/><stop offset="1" stop-color="#07080c"/></radialGradient>${defs}</defs>
+  <rect width="${W}" height="${H}" fill="url(#ground)"/>${body}`;
+}
+
+const glassSvg = (W, H, rows, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
+${glassArt(W, H, rows)}
+${extra}
+</svg>`;
+
+await writeFile('public/media/glass-grid.svg', glassSvg(1440, 900));
+await png(
+  glassSvg(1200, 630, [0.5, 0.88], pills([[{ text: 'LIQUID GLASS GRID' }, { text: 'WEBGPU', round: true }, { text: '2026' }], [{ text: 'ANDRII KRYLIUK', grey: true }]], 56, 56)),
+  'public/og/glass-grid.png',
+);
+
 // icons
 const iconSvg = await sharp('public/favicon.svg').resize(180, 180).png().toBuffer();
 await writeFile('public/apple-touch-icon.png', iconSvg);

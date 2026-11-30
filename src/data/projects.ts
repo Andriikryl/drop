@@ -52,5 +52,13 @@ export const clothPosters: Project = {
 };
 projects.push(clothPosters);
 
+export const glassGrid: Project = {
+  slug: 'glass-grid', title: 'Liquid Glass Grid', category: 'WebGPU', year: '2026', spec: 'TSL Shader', role: 'Creative developer', stack: 'Three.js, WebGPU, TSL',
+  description:
+    "A study of the infinite liquid glass grid by Shader, as described on Codrops. Every card is a flat plane: the bevel, refraction with dispersion, reflection and rim light are faked in one TSL material, and the grid secretly lives on a sphere. Drag to explore, the cards trail behind like jelly.",
+  media: [{ hue: 1 }, { hue: 2 }, { hue: 0 }], ready: true, demo: 'glass-grid', poster: '/media/glass-grid.svg', og: '/og/glass-grid.png',
+};
+projects.push(glassGrid);
+
 export const bySlug = (slug: string) => projects.find((p) => p.slug === slug)!;
 export const indexOf = (slug: string) => projects.findIndex((p) => p.slug === slug) + 1;
