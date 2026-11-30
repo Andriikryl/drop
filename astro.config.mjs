@@ -20,7 +20,7 @@ export default defineConfig({
     csp: {
       directives: [
         "default-src 'self'",
-        "img-src 'self' data:",
+        "img-src 'self' data: https://picsum.photos https://fastly.picsum.photos", // Curve Gallery loads its photos from Picsum
         "font-src 'self' data:", // fontsource inlines small fonts as data: URIs
         "connect-src 'self'",
         "object-src 'none'",

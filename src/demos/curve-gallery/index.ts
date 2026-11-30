@@ -98,6 +98,23 @@ function start(container: HTMLElement): () => void {
     t.anisotropy = 4;
     return t;
   });
+  /* real photos replace the procedural pictures as they arrive (CORS is open on Picsum, so WebGL may sample them) */
+  const photoStart = (): void => {
+    textures.forEach((tex, i) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.decoding = 'async';
+      img.onload = () => {
+        if (disposedFlag) return;
+        tex.image = img;
+        tex.needsUpdate = true;
+        dirty = true;
+      };
+      // the seed makes every variant a stable photo; a failed load simply keeps the placeholder
+      img.src = `https://picsum.photos/seed/curve-${i}/512/512`;
+    });
+  };
+  let disposedFlag = false;
   const materials = textures.map((map) => new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide }));
   const geometry = new THREE.PlaneGeometry(1, 1); // one unit plane; the size is applied through scale
 
@@ -238,6 +255,8 @@ function start(container: HTMLElement): () => void {
   const io = new IntersectionObserver(([entry]) => (onScreen = entry.isIntersecting));
   io.observe(container);
 
+  photoStart();
+
   const tick = (_time: number, deltaMs: number) => {
     if (!onScreen) return;
     const dt = Math.min(deltaMs, 50) / 1000;
@@ -281,6 +300,7 @@ function start(container: HTMLElement): () => void {
   gsap.ticker.add(tick);
 
   return () => {
+    disposedFlag = true;
     gsap.ticker.remove(tick);
     observer.kill();
     ro.disconnect();
