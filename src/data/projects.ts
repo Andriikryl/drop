@@ -44,5 +44,13 @@ export const projects: Project[] = [
   { slug: 'mono', title: 'Mono', category: 'Generative', year: '2024', spec: 'Type', role: 'Creative developer', stack: 'Three.js', description: lorem, media: m(5, 3, 4, 2, 1, 0) },
 ];
 
+export const clothPosters: Project = {
+  slug: 'cloth-posters', title: 'Cloth Posters', category: 'WebGPU', year: '2026', spec: 'Simulation', role: 'Creative developer', stack: 'Three.js, WebGPU, XPBD',
+  description:
+    "A study of the cloth poster carousel by Jesper Landberg, as described on Codrops. Every poster is a sheet of cloth simulated with XPBD and drawn with WebGPU. Drag or swipe sideways to pull the sheets: each one is held by its middle and drapes behind it, then smooths out again.",
+  media: [{ hue: 0 }, { hue: 1 }, { hue: 2 }], ready: true, demo: 'cloth-posters', poster: '/media/cloth-posters.svg', og: '/og/cloth-posters.png',
+};
+projects.push(clothPosters);
+
 export const bySlug = (slug: string) => projects.find((p) => p.slug === slug)!;
 export const indexOf = (slug: string) => projects.findIndex((p) => p.slug === slug) + 1;

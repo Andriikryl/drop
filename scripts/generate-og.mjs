@@ -76,6 +76,47 @@ await png(
   'public/og/bubbles.png',
 );
 
+// Cloth Posters: three draped posters. One drawing feeds both the home tile and the social card.
+function clothArt(W, H) {
+  const posters = [
+    { cx: 0.24, color: '#6d2e6f', accent: '#ff9e7d', rot: -6, skew: 7 },
+    { cx: 0.5, color: '#f2a900', accent: '#e4572e', rot: 3, skew: -5 },
+    { cx: 0.76, color: '#14213d', accent: '#fca311', rot: -3, skew: 6 },
+  ];
+  const pw = H * 0.4;
+  const ph = (pw * 4) / 3;
+  let out = `<defs><filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${H * 0.018}"/></filter>
+  <linearGradient id="fold" x1="0" y1="0" x2="1" y2="0.35">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.28"/><stop offset="0.35" stop-color="#000" stop-opacity="0"/>
+    <stop offset="0.55" stop-color="#000" stop-opacity="0.22"/><stop offset="0.8" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#000" stop-opacity="0.18"/>
+  </linearGradient></defs>`;
+  for (const p of posters) {
+    const x = W * p.cx;
+    const y = H * 0.56;
+    const t = `translate(${x} ${y}) rotate(${p.rot}) skewY(${p.skew})`;
+    // wavy outline: the sheet bulges a little, like cloth under air
+    const a = -pw / 2, b = pw / 2, c = -ph / 2, d = ph / 2;
+    const path = `M${a} ${c} C${a * 0.3} ${c - ph * 0.04} ${b * 0.3} ${c + ph * 0.05} ${b} ${c} C${b + pw * 0.05} ${c * 0.3} ${b - pw * 0.04} ${d * 0.4} ${b} ${d} C${b * 0.3} ${d + ph * 0.05} ${a * 0.3} ${d - ph * 0.04} ${a} ${d} C${a - pw * 0.04} ${d * 0.4} ${a + pw * 0.05} ${c * 0.3} ${a} ${c}Z`;
+    out += `<g transform="${t}"><g transform="translate(${H * 0.03} ${H * 0.045})" filter="url(#soft)" opacity="0.5"><path d="${path}" fill="#3a2a1a"/></g>`;
+    out += `<path d="${path}" fill="${p.color}"/>`;
+    out += `<circle cx="0" cy="${-ph * 0.1}" r="${pw * 0.26}" fill="${p.accent}"/>`;
+    out += `<path d="${path}" fill="url(#fold)"/></g>`;
+  }
+  return out;
+}
+
+const clothSvg = (W, H, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
+<rect width="${W}" height="${H}" fill="#e9e2d6"/>
+${clothArt(W, H)}
+${extra}
+</svg>`;
+
+await writeFile('public/media/cloth-posters.svg', clothSvg(1440, 900));
+await png(
+  clothSvg(1200, 630, pills([[{ text: 'CLOTH POSTERS' }, { text: 'WEBGPU', round: true }, { text: '2026' }], [{ text: 'ANDRII KRYLIUK', grey: true }]], 56, 56)),
+  'public/og/cloth-posters.png',
+);
+
 // icons
 const iconSvg = await sharp('public/favicon.svg').resize(180, 180).png().toBuffer();
 await writeFile('public/apple-touch-icon.png', iconSvg);
