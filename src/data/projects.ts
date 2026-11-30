@@ -76,5 +76,13 @@ export const lightTubes: Project = {
 };
 projects.push(lightTubes);
 
+export const xylophone: Project = {
+  slug: 'xylophone', title: 'Glass Xylophone', category: 'WebGL', year: '2026', spec: 'Frosted Glass', role: 'Creative developer', stack: 'Three.js, WebGL, Web Audio',
+  description:
+    "A study of the endless glass xylophone by Sujen Phea, as described on Codrops. Sixty-four frosted glass bars cycle forever up a helix, laid out from a single number. Every bar owns its colour, and a small fluid simulation only decides how much of it you can see as you sweep across. Turn the sound on and sweep the bars to play them.",
+  media: [{ hue: 2 }, { hue: 0 }, { hue: 1 }], ready: true, demo: 'xylophone', poster: '/media/xylophone.svg', og: '/og/xylophone.png',
+};
+projects.push(xylophone);
+
 export const bySlug = (slug: string) => projects.find((p) => p.slug === slug)!;
 export const indexOf = (slug: string) => projects.findIndex((p) => p.slug === slug) + 1;

@@ -284,6 +284,51 @@ await png(
   'public/og/light-tubes.png',
 );
 
+// Glass Xylophone: frosted capsules climbing an S-shaped helix on a lavender-to-violet gradient,
+// a few of them tinted as if a sweep had just passed over them.
+function xyloArt(W, H, { scale = 0.96, dy = 0 } = {}) {
+  const N = 34;
+  const cx = W / 2;
+  const top = H * 0.5 - (H * scale) / 2 + dy;
+  const rainbow = ['#ff0033', '#ff00d4', '#6a00ff', '#0090ff', '#00ffe1'];
+  let bars = '';
+  for (let k = 0; k < N; k++) {
+    const t = k / (N - 1);
+    // the helix seen from the side: x swings left and right, bars lean along the path
+    const x = cx + Math.sin(t * Math.PI * 2 * 1.15 + 0.7) * W * 0.17;
+    const y = top + t * H * scale;
+    const dx = Math.cos(t * Math.PI * 2 * 1.15 + 0.7);
+    const len = (0.7 + 0.3 * Math.abs(dx)) * H * 0.2;      // foreshortened where the bar points away
+    const h = H * 0.052;
+    const angle = (-dx * 14 - 8).toFixed(1);                 // degrees
+    const swept = k >= 14 && k <= 21;                         // a stroke of colour, as when you play them
+    const tint = rainbow[Math.min(4, Math.floor(((k - 14) / 8) * 5))];
+    bars += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle})">
+      <rect x="${-len / 2}" y="${-h / 2}" width="${len}" height="${h}" rx="${h / 2}" fill="${swept ? tint : 'url(#frost)'}" fill-opacity="${swept ? 0.78 : 0.9}"/>
+      <rect x="${-len / 2}" y="${-h / 2}" width="${len}" height="${h}" rx="${h / 2}" fill="url(#shine)"/>
+      <rect x="${-len / 2 + 1}" y="${-h / 2 + 1}" width="${len - 2}" height="${h - 2}" rx="${h / 2 - 1}" fill="none" stroke="url(#iri)" stroke-opacity="0.55" stroke-width="1.6"/>
+    </g>`;
+  }
+  return `<defs>
+    <linearGradient id="bgx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1eefb"/><stop offset="0.55" stop-color="#a99be0"/><stop offset="1" stop-color="#6f50c4"/></linearGradient>
+    <linearGradient id="frost" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9d3f5"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.65"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0.25"/></linearGradient>
+    <linearGradient id="iri" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9ad5"/><stop offset="0.5" stop-color="#9ad0ff"/><stop offset="1" stop-color="#b6ffd8"/></linearGradient>
+  </defs>
+  <rect width="${W}" height="${H}" fill="url(#bgx)"/>${bars}`;
+}
+
+const xyloSvg = (W, H, opts, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
+${xyloArt(W, H, opts)}
+${extra}
+</svg>`;
+
+await writeFile('public/media/xylophone.svg', xyloSvg(1440, 900));
+await png(
+  xyloSvg(1200, 630, { scale: 0.94, dy: 8 }, pills([[{ text: 'GLASS XYLOPHONE' }, { text: 'WEBGL', round: true }, { text: '2026' }], [{ text: 'ANDRII KRYLIUK', grey: true }]], 56, 56)),
+  'public/og/xylophone.png',
+);
+
 // icons
 const iconSvg = await sharp('public/favicon.svg').resize(180, 180).png().toBuffer();
 await writeFile('public/apple-touch-icon.png', iconSvg);
